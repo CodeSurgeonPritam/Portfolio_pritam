@@ -390,6 +390,9 @@ export type Project = {
   highlights: string[];
   stack: string[];
   href?: string;
+  /** Drop real screenshots here — desktop (~16:10) and mobile (~9:19.5) crops.
+   *  Left unset, the project card shows a wireframe skeleton in their place. */
+  images?: { desktop?: string; mobile?: string };
 };
 
 export const projects: Project[] = [
@@ -429,6 +432,43 @@ export const projects: Project[] = [
       "Implemented secure auth and role-based access control for multiple user types.",
     ],
     stack: ["React", "React Native", "TypeScript", "Node.js", "MongoDB", "REST APIs"],
+    href: "https://nestmate-web.vercel.app/",
+  },
+  {
+    name: "Pavti",
+    meta: "GST billing & inventory SaaS for Indian MSMEs",
+    status: "Live",
+    summary:
+      "AI-powered business management platform for Indian MSMEs — GST-compliant billing, inventory tracking, customer management and business analytics in one app.",
+    highlights: [
+      "Built GST-compliant invoicing, quotations and inventory/stock management into one workflow.",
+      "Shipped an offline-first architecture with cloud sync, plus barcode and thermal printer support.",
+      "Supported multi-business, multi-user access with role-based permissions and an analytics dashboard.",
+    ],
+    stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Prisma", "Tailwind CSS"],
+    href: "https://pavati-frontend.vercel.app/",
+    images: {
+      desktop: "/projectAssets/pavtiDesktop.png",
+      mobile: "/projectAssets/pavtiMobile.png",
+    },
+  },
+  {
+    name: "Orbit",
+    meta: "AI-powered team collaboration workspace",
+    status: "Live",
+    summary:
+      "Collaborative workspace unifying project management, task tracking, real-time communication and file sharing to cut context-switching between tools.",
+    highlights: [
+      "Built Kanban task boards with real-time collaboration over WebSockets (Socket.io).",
+      "Shipped team chat, an activity timeline and a notification center alongside project analytics.",
+      "Implemented role-based permissions across workspaces, projects and teams.",
+    ],
+    stack: ["React", "Next.js", "Node.js", "PostgreSQL", "Socket.io", "Tailwind CSS"],
+    href: "https://orbit-chi-pearl.vercel.app/",
+    images: {
+      desktop: "/projectAssets/orbitDesktop.png",
+      mobile: "/projectAssets/orbitMobile.png",
+    },
   },
 ];
 
