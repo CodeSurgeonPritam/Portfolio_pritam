@@ -4,36 +4,11 @@ import { useState } from "react";
 import { Check, CircleDot, ArrowUpRight, PhoneCall, Users } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import SpotlightButton from "@/components/ui/SpotlightButton";
-import { profile } from "@/lib/data";
-
-/**
- * Real rates. Update here whenever they change.
- */
-const PRICING: { monthly: number | null; perProject: number | null } = {
-  monthly: 3000,
-  perProject: 1500,
-};
-
-type Mode = "monthly" | "project";
-
-const INCLUDED: Record<Mode, string[]> = {
-  monthly: [
-    "Full-stack build (UI + API + database)",
-    "Regular progress updates",
-    "Clean, typed code you fully own",
-    "Pause or cancel anytime",
-  ],
-  project: [
-    "Full-stack build (UI + API + database)",
-    "Fixed scope & timeline",
-    "Clean, typed code you fully own",
-    "Post-launch support window",
-  ],
-};
+import { profile, PRICING, INCLUDED, type PricingMode } from "@/lib/data";
 
 export default function Pricing() {
   const ref = useScrollReveal<HTMLElement>();
-  const [mode, setMode] = useState<Mode>("monthly");
+  const [mode, setMode] = useState<PricingMode>("monthly");
 
   const value = mode === "monthly" ? PRICING.monthly : PRICING.perProject;
   const helper =
@@ -77,10 +52,6 @@ export default function Pricing() {
           data-reveal
           className="glass relative mt-16 overflow-hidden rounded-3xl p-6 md:p-10"
         >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-40 [background:linear-gradient(to_bottom,rgba(255,255,255,0.05),transparent)]"
-          />
           <div className="relative grid gap-10 md:grid-cols-2 md:gap-14">
             {/* left — toggle, price, CTA */}
             <div>
@@ -137,7 +108,7 @@ export default function Pricing() {
 
               <div className="relative mt-8 inline-block">
                 <SpotlightButton
-                  href="#contact"
+                  href="/contact"
                   className="relative z-[1] rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg ring-1 ring-white/10 transition duration-300 hover:ring-white/25"
                 >
                   <ArrowUpRight size={15} />

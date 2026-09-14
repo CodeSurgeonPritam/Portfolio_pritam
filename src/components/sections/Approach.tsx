@@ -57,8 +57,15 @@ export default function Approach() {
     return () => window.clearInterval(id);
   }, [n]);
 
+  // Compact (mobile) fan: the section is overflow-hidden below `sm`, and the
+  // front card is full-width, so any horizontal offset there clips its edge
+  // (and the pagination dots with it). Keep the front card centered and only
+  // fan the back layers, where a little clipping is the intended peek-behind
+  // effect.
   const layers = compact
-    ? LAYERS.map((l) => ({ ...l, x: l.x * 0.45, y: l.y * 0.45 }))
+    ? LAYERS.map((l, i) =>
+        i === 0 ? { ...l, x: 0, y: 0 } : { ...l, x: l.x * 0.4, y: l.y * 0.4 }
+      )
     : LAYERS;
 
   return (
@@ -76,7 +83,7 @@ export default function Approach() {
           </p>
         </div>
         <SpotlightButton
-          href="#contact"
+          href="/contact"
           className="hidden shrink-0 rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg ring-1 ring-white/10 transition duration-300 hover:ring-white/25 md:inline-flex"
         >
           Start a project
@@ -94,10 +101,20 @@ export default function Approach() {
           const L = layers[order];
           const isFront = order === 0;
           return (
-            <button
+            // A plain div standing in for a button (not a real <button>) —
+            // it needs to contain the pagination dots below, which are real
+            // buttons, and a button can't validly nest another button.
+            <div
               key={title}
-              type="button"
+              role="button"
+              tabIndex={isFront ? -1 : 0}
               onClick={() => setActive(i)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setActive(i);
+                }
+              }}
               aria-label={`Show ${title}`}
               className="absolute left-1/2 top-0 flex h-[380px] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-[#101012] text-left shadow-[0_40px_100px_-40px_rgba(0,0,0,0.9)] transition-[transform,opacity,filter] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] [will-change:transform,opacity,filter] [backface-visibility:hidden] sm:h-[400px]"
               style={{
@@ -109,16 +126,31 @@ export default function Approach() {
                 cursor: isFront ? "default" : "pointer",
               }}
             >
-              {/* window chrome bar with pagination dots */}
-              <div className="flex items-center justify-end border-b border-line px-6 py-4">
-                <div className="flex items-center gap-1.5">
+              {/* window chrome bar with pagination dots — tappable so mobile
+                  users aren't stuck waiting on auto-rotate or reaching a
+                  clipped/offscreen back card to jump steps. */}
+              <div
+                className="flex items-center justify-end border-b border-line px-6 py-4"
+                style={{ pointerEvents: "auto" }}
+              >
+                <div className="flex items-center gap-1">
                   {steps.map((_, di) => (
-                    <span
+                    <button
                       key={di}
-                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                        di === active ? "bg-fg" : "bg-muted/40"
-                      }`}
-                    />
+                      type="button"
+                      aria-label={`Show ${steps[di].title}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActive(di);
+                      }}
+                      className="flex h-6 w-6 items-center justify-center"
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                          di === active ? "bg-fg" : "bg-muted/40"
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
               </div>
@@ -136,7 +168,7 @@ export default function Approach() {
                   {label}
                 </span>
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
@@ -8,7 +9,7 @@ gsap.registerPlugin(useGSAP);
 
 type Props = {
   children: ReactNode;
-  href?: string;
+  href: string;
   target?: string;
   className?: string;
   strength?: number;
@@ -78,17 +79,18 @@ export default function MagneticButton({
   );
 
   return (
-    <a
+    <Link
       ref={el}
       href={href}
       target={target}
       rel={target === "_blank" ? "noopener noreferrer" : undefined}
       onClick={onClick}
+      scroll={false}
       className={`inline-flex will-change-transform ${className}`}
     >
       <span ref={label} className="inline-flex items-center gap-2">
         {children}
       </span>
-    </a>
+    </Link>
   );
 }

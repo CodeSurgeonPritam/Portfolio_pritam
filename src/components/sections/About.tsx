@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useRef } from "react";
+import Image from "next/image";
 import type Lenis from "lenis";
 import {
   ArrowUpRight,
@@ -189,51 +190,80 @@ export default function About() {
       </div>
 
       <div className="mt-20 grid grid-cols-1 gap-16">
-        {/* left — narrative */}
-        <div data-reveal data-parallax="-6" className="max-w-4xl">
-          <p className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-            {profile.role}
-            <span className="h-1 w-1 rounded-full bg-fg/25" />
-            <span className="flex items-center gap-1.5">
-              <MapPin size={12} className="text-accent" />
-              {profile.location}
-            </span>
-          </p>
-
-          {/* intro — each word fills from dim to full color in turn as you scroll */}
-          <div
-            ref={fillWrapRef}
-            className="font-display text-2xl leading-[1.5] tracking-tight sm:text-[1.75rem]"
-          >
-            {introWords.map((word, i) => (
-              <Fragment key={i}>
-                <span className="relative inline-block text-fg/[0.08]">
-                  {word}
-                  <span
-                    ref={(el) => {
-                      wordRefs.current[i] = el;
-                    }}
-                    aria-hidden
-                    style={{ clipPath: "inset(0 100% 0 0)" }}
-                    className="pointer-events-none absolute inset-0 text-fg"
-                  >
-                    {word}
-                  </span>
+        {/* left — portrait + narrative. Hero's photo is the wide establishing
+            shot; this is the closer, personal one, sitting beside the bio. */}
+        <div
+          data-reveal
+          data-parallax="-6"
+          className="flex max-w-4xl flex-col gap-8 sm:flex-row sm:items-start"
+        >
+          <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/10 sm:w-36">
+            {profile.photo ? (
+              <Image
+                src={profile.photo}
+                alt={profile.name}
+                fill
+                sizes="144px"
+                className="object-cover grayscale transition duration-500 hover:grayscale-0"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#efece6] to-[#d9d5cc]">
+                <span className="font-display text-3xl font-bold tracking-tight text-[#15130f]">
+                  {profile.initials}
                 </span>
-                {i < introWords.length - 1 ? " " : ""}
-              </Fragment>
-            ))}
+              </div>
+            )}
+            <span
+              aria-hidden
+              className="absolute left-2.5 top-2.5 h-2 w-2 rounded-full bg-white shadow-[0_0_10px_3px_rgba(255,255,255,0.5)]"
+            />
           </div>
 
-          <a
-            href={profile.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-9 inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 font-mono text-xs uppercase tracking-[0.15em] text-fg transition-colors hover:border-accent/50 hover:text-accent"
-          >
-            Read résumé
-            <ArrowUpRight size={14} />
-          </a>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-muted">
+              {profile.role}
+              <span className="h-1 w-1 rounded-full bg-fg/25" />
+              <span className="flex items-center gap-1.5">
+                <MapPin size={12} className="text-accent" />
+                {profile.location}
+              </span>
+            </p>
+
+            {/* intro — each word fills from dim to full color in turn as you scroll */}
+            <div
+              ref={fillWrapRef}
+              className="font-display text-2xl leading-[1.5] tracking-tight sm:text-[1.75rem]"
+            >
+              {introWords.map((word, i) => (
+                <Fragment key={i}>
+                  <span className="relative inline-block text-fg/[0.08]">
+                    {word}
+                    <span
+                      ref={(el) => {
+                        wordRefs.current[i] = el;
+                      }}
+                      aria-hidden
+                      style={{ clipPath: "inset(0 100% 0 0)" }}
+                      className="pointer-events-none absolute inset-0 text-fg"
+                    >
+                      {word}
+                    </span>
+                  </span>
+                  {i < introWords.length - 1 ? " " : ""}
+                </Fragment>
+              ))}
+            </div>
+
+            <a
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-9 inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 font-mono text-xs uppercase tracking-[0.15em] text-fg transition-colors hover:border-accent/50 hover:text-accent"
+            >
+              Read résumé
+              <ArrowUpRight size={14} />
+            </a>
+          </div>
         </div>
 
         {/* right — focus areas, as a numbered ledger */}

@@ -156,7 +156,7 @@ export default function Hero() {
     <section
       id="top"
       ref={section}
-      className="relative flex min-h-screen items-end overflow-hidden"
+      className="relative flex min-h-dvh items-end overflow-hidden"
     >
       {/* backdrops — silky hero image (drifts with scroll + cursor) */}
       <div ref={silkScrub} className="absolute inset-0">
@@ -224,14 +224,14 @@ export default function Hero() {
 
           <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-3">
             <SpotlightButton
-              href="#projects"
+              href="/projects"
               className="rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg ring-1 ring-white/10 shadow-[0_10px_36px_-12px_rgba(0,0,0,0.9)] transition duration-300 hover:ring-white/25"
             >
               <SquareStack size={15} />
               View Projects
             </SpotlightButton>
             <SpotlightButton
-              href="#contact"
+              href="/contact"
               className="rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg ring-1 ring-white/10 shadow-[0_10px_36px_-12px_rgba(0,0,0,0.9)] transition duration-300 hover:ring-white/25"
             >
               <ArrowUpRight size={15} />

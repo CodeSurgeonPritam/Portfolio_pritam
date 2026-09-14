@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type Lenis from "lenis";
 import {
   Braces,
   LayoutTemplate,
@@ -72,17 +73,63 @@ export default function Skills() {
   const [active, setActive] = useState(0);
   const paused = useRef(false);
   const n = skillGroups.length;
-  const group = skillGroups[active];
-  const Icon = ICONS[group.title] ?? Braces;
 
+  // Panels are stacked (col/row-start-1) so the grid never collapses to 0
+  // before this runs, but that stack sizes to the TALLEST group by default
+  // (groups range from 1 subgroup to 7) — so measure the active panel and
+  // pin the wrapper to just its height, animating between sizes instead of
+  // leaving a permanent gap sized for the biggest group.
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [panelHeight, setPanelHeight] = useState<number>();
+  // The panel wrapper — scrolled into view on mobile after a manual tap,
+  // since the index list sits above the panel there instead of beside it.
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = panelRefs.current[active];
+      if (el) setPanelHeight(el.scrollHeight);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active]);
+
+  // Tracks the same breakpoint where this section's layout switches from
+  // side-by-side (list + panel) to stacked (list above panel) — "mobile"
+  // for this component specifically.
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    setIsMobile(mq.matches);
+    const onChange = () => setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Auto-rotate only on desktop — on mobile there's no hover to pause it,
+  // so it would just keep changing the panel out from under someone reading.
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    if (reduce || isMobile) return;
     const id = window.setInterval(() => {
       if (!paused.current) setActive((a) => (a + 1) % n);
     }, 3000);
     return () => window.clearInterval(id);
-  }, [n]);
+  }, [n, isMobile]);
+
+  // Manual selection from the index list — on mobile also scroll the
+  // (now correctly-sized) panel into view, since tapping an item above it
+  // wouldn't otherwise show that the selection actually changed anything.
+  const selectGroup = (i: number) => {
+    setActive(i);
+    if (!isMobile) return;
+    const el = wrapRef.current;
+    if (!el) return;
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+    if (lenis) lenis.scrollTo(el, { offset: -88 });
+    else el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   // Lets other sections (e.g. About's focus areas) jump straight to a group.
   useEffect(() => {
@@ -146,7 +193,7 @@ export default function Skills() {
               return (
                 <button
                   key={g.title}
-                  onClick={() => setActive(i)}
+                  onClick={() => selectGroup(i)}
                   className="group flex w-full items-center gap-6 border-b border-line py-5 text-left"
                 >
                   <span
@@ -170,39 +217,68 @@ export default function Skills() {
             })}
           </div>
 
-          <div key={active} className="pt-1 animate-[slideInLR_0.5s_ease]">
-            <div className="flex items-center gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
-                <Icon size={22} />
-              </span>
-              <div>
-                <p className="font-display text-2xl font-semibold tracking-tight text-fg">
-                  {group.title}
-                </p>
-                <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
-                  {group.subGroups.reduce((n, sg) => n + sg.skills.length, 0)} skills
-                </p>
-              </div>
-            </div>
+          {/* All groups stack in the same grid cell (col/row-start-1) as a
+              layout fallback so nothing collapses before JS measures — but
+              the wrapper's real height is pinned in JS to just the active
+              panel (see panelHeight above) and animated between sizes, so
+              switching groups neither jumps nor leaves a gap sized for the
+              biggest one. */}
+          <div
+            ref={wrapRef}
+            className="relative grid overflow-hidden pt-1 transition-[height] duration-500 ease-out scroll-mt-24"
+            style={panelHeight !== undefined ? { height: panelHeight } : undefined}
+          >
+            {skillGroups.map((g, i) => {
+              const isActive = i === active;
+              const GroupIcon = ICONS[g.title] ?? Braces;
+              return (
+                <div
+                  key={g.title}
+                  ref={(el) => {
+                    panelRefs.current[i] = el;
+                  }}
+                  aria-hidden={!isActive}
+                  className={`col-start-1 row-start-1 self-start transition-[opacity,transform] duration-500 ease-out ${
+                    isActive
+                      ? "opacity-100 translate-x-0"
+                      : "pointer-events-none opacity-0 -translate-x-3"
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                      <GroupIcon size={22} />
+                    </span>
+                    <div>
+                      <p className="font-display text-2xl font-semibold tracking-tight text-fg">
+                        {g.title}
+                      </p>
+                      <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
+                        {g.subGroups.reduce((n, sg) => n + sg.skills.length, 0)} skills
+                      </p>
+                    </div>
+                  </div>
 
-            <p className="mt-6 max-w-md text-base leading-relaxed text-muted">
-              {BLURB[group.title]}
-            </p>
-
-            <div className="mt-8 space-y-7">
-              {group.subGroups.map((sg) => (
-                <div key={sg.label}>
-                  <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-accent/70">
-                    {sg.label}
+                  <p className="mt-6 max-w-md text-base leading-relaxed text-muted">
+                    {BLURB[g.title]}
                   </p>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {sg.skills.map((s) => (
-                      <SkillPill key={s} label={s} />
+
+                  <div className="mt-8 space-y-7">
+                    {g.subGroups.map((sg) => (
+                      <div key={sg.label}>
+                        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-accent/70">
+                          {sg.label}
+                        </p>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {sg.skills.map((s) => (
+                            <SkillPill key={s} label={s} />
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
       </div>

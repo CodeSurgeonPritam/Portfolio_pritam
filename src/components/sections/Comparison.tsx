@@ -143,7 +143,7 @@ export default function Comparison() {
               Shipping production apps with speed and care.
             </p>
             <SpotlightButton
-              href="#contact"
+              href="/contact"
               className="shrink-0 rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg shadow-[0_0_30px_-8px_rgba(255,255,255,0.35)] ring-1 ring-white/10 transition duration-300 hover:ring-white/25"
             >
               <ArrowUpRight size={15} />

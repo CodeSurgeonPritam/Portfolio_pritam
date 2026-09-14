@@ -84,10 +84,6 @@ export default function Contact() {
               href={href}
               className="group glass relative flex items-center gap-4 overflow-hidden rounded-2xl p-5 transition-colors hover:border-accent/40"
             >
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-16 [background:linear-gradient(to_bottom,rgba(255,255,255,0.05),transparent)]"
-              />
               <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
                 <Icon size={18} />
               </span>

@@ -1,44 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
+import { useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, Dot, ArrowRight, MonitorSmartphone } from "lucide-react";
+import { ArrowUpRight, Dot, ArrowRight } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import MagneticButton from "@/components/ui/MagneticButton";
-import ProjectModal from "@/components/ui/ProjectModal";
-import { projects, type Project } from "@/lib/data";
+import ProjectMedia from "@/components/ui/ProjectMedia";
+import { projects, slugify } from "@/lib/data";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-/** Full-bleed card background — a real screenshot if set in data.ts, a placeholder otherwise. */
-function ProjectMedia({ project }: { project: Project }) {
-  const image = project.images?.desktop ?? project.images?.mobile;
-
-  return (
-    <div className="absolute inset-0">
-      {image ? (
-        <Image
-          src={image}
-          alt={`${project.name} preview`}
-          fill
-          sizes="(max-width: 768px) 100vw, 78vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-        />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#ededed] to-[#b4b4b4]">
-          <MonitorSmartphone
-            size={72}
-            strokeWidth={1.25}
-            className="text-[#15130f]/20"
-          />
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function Projects() {
   const section = useRef<HTMLElement>(null);
@@ -46,7 +19,6 @@ export default function Projects() {
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null);
 
   useGSAP(
     () => {
@@ -203,42 +175,18 @@ export default function Projects() {
                 </>
               );
 
-              if (p.href) {
-                return (
-                  <a
-                    key={p.name}
-                    href={p.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="hover"
-                    data-cursor-label="Visit live"
-                    aria-label={`Visit live — ${p.name}`}
-                    className={cardClassName}
-                  >
-                    {cardBody}
-                  </a>
-                );
-              }
-
               return (
-                <div
+                <Link
                   key={p.name}
+                  href={`/projects/${slugify(p.name)}`}
+                  scroll={false}
                   data-cursor="hover"
-                  data-cursor-label="View Details"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`View details — ${p.name}`}
-                  onClick={() => setActive(i)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setActive(i);
-                    }
-                  }}
+                  data-cursor-label="View case study"
+                  aria-label={`View case study — ${p.name}`}
                   className={cardClassName}
                 >
                   {cardBody}
-                </div>
+                </Link>
               );
             })}
 
@@ -249,12 +197,20 @@ export default function Projects() {
                 <br />
                 in mind?
               </p>
-              <MagneticButton
-                href="#contact"
-                className="rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-accent-fg"
-              >
-                Let&apos;s talk <ArrowUpRight size={15} />
-              </MagneticButton>
+              <div className="flex flex-wrap items-center gap-4">
+                <MagneticButton
+                  href="/contact"
+                  className="rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-accent-fg"
+                >
+                  Let&apos;s talk <ArrowUpRight size={15} />
+                </MagneticButton>
+                <MagneticButton
+                  href="/projects"
+                  className="rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-fg"
+                >
+                  View all projects <ArrowUpRight size={15} />
+                </MagneticButton>
+              </div>
             </div>
           </div>
         </div>
@@ -267,10 +223,6 @@ export default function Projects() {
           />
         </div>
       </div>
-
-      {active !== null && (
-        <ProjectModal project={projects[active]} onClose={() => setActive(null)} />
-      )}
     </section>
   );
 }

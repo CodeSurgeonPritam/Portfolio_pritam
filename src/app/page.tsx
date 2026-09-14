@@ -7,13 +7,12 @@ import Projects from "@/components/sections/Projects";
 import Experience from "@/components/sections/Experience";
 import Comparison from "@/components/sections/Comparison";
 import Pricing from "@/components/sections/Pricing";
-import Faq from "@/components/sections/Faq";
 import Contact from "@/components/sections/Contact";
-import Footer from "@/components/layout/Footer";
+import Faq from "@/components/sections/Faq";
 
 export default function Home() {
   return (
-    <main id="main-content" className="relative">
+    <>
       <Hero />
       <About />
       <Skills />
@@ -25,7 +24,6 @@ export default function Home() {
       <Pricing />
       <Contact />
       <Faq />
-      <Footer />
-    </main>
+    </>
   );
 }

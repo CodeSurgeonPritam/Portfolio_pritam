@@ -14,6 +14,7 @@ import {
 import "./globals.css";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 import ScrollProgress from "@/components/layout/ScrollProgress";
 import Preloader from "@/components/ui/Preloader";
 import Cursor from "@/components/ui/Cursor";
@@ -132,7 +133,10 @@ export default function RootLayout({
         <SmoothScroll>
           <Navbar />
           <ScrollProgress />
-          {children}
+          <main id="main-content" className="relative">
+            {children}
+          </main>
+          <Footer />
         </SmoothScroll>
       </body>
     </html>

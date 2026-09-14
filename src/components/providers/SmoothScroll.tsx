@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -21,6 +22,8 @@ export default function SmoothScroll({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+
   useEffect(() => {
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -52,6 +55,27 @@ export default function SmoothScroll({
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
   }, []);
+
+  // On every route change: jump to an in-page hash if the new URL has one,
+  // otherwise reset to the top — then let ScrollTrigger recompute trigger
+  // positions (Projects' pin, every useScrollReveal batch) against the
+  // newly-mounted page's settled layout.
+  useEffect(() => {
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+    const hash = window.location.hash;
+    const target = hash ? document.querySelector(hash) : null;
+
+    if (target) {
+      if (lenis) lenis.scrollTo(target as HTMLElement, { offset: -72, immediate: true });
+      else target.scrollIntoView({ behavior: "auto", block: "start" });
+    } else {
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+      else window.scrollTo(0, 0);
+    }
+
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
 
   return <>{children}</>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 
 /**
  * Dark pill button with a cursor-following white glow on hover (Fade-style).
@@ -31,19 +32,20 @@ export default function SpotlightButton({
   };
 
   return (
-    <a
+    <Link
       ref={ref}
       href={href}
       target={target}
       rel={target === "_blank" ? "noopener noreferrer" : undefined}
       onMouseMove={onMove}
       data-cursor="hover"
+      scroll={false}
       className={`spotlight-btn group relative inline-flex items-center overflow-hidden ${className}`}
     >
       <span aria-hidden className="spotlight-btn-glow" />
       <span className="relative z-[1] inline-flex items-center gap-2">
         {children}
       </span>
-    </a>
+    </Link>
   );
 }

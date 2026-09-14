@@ -33,11 +33,6 @@ export default function Footer() {
           data-reveal
           className="glass relative grid gap-10 overflow-hidden rounded-3xl p-8 md:grid-cols-[1.5fr_1fr_1fr] md:p-12"
         >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-32 [background:linear-gradient(to_bottom,rgba(255,255,255,0.05),transparent)]"
-          />
-
           <div className="relative">
             <p className="font-display text-2xl font-semibold uppercase tracking-tight text-fg">
               Let&apos;s build something

@@ -616,14 +616,6 @@ html.cursor-none textarea {
     animation: none;
   }
 }
-@media (max-width: 640px), (pointer: coarse) {
-  .silk::before {
-    filter: blur(32px);
-  }
-  .silk::after {
-    filter: blur(38px);
-  }
-}
 
 /* ============================================================
    Aurora — slow drifting colour blobs behind dark sections
@@ -715,15 +707,35 @@ html.cursor-none textarea {
    Hero embellishments
    ============================================================ */
 
-/* Frosted glass cards */
+/* Frosted glass cards. Lit top edge only — no bottom/side borders — with a
+   soft light band falling away beneath it, matching the card treatment
+   already used by SkillPill, Comparison's items and the Experience cards. */
 .glass {
+  position: relative;
+  /* own stacking context, so the glow below sits above the card's background
+     but behind its content without each card having to position its children */
+  isolation: isolate;
   background: rgba(255, 255, 255, 0.045);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 2px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
 }
-
+/* the glow that falls from the lit edge */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 7rem;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.055),
+    transparent
+  );
+}
 /* Faint techy dot grid, faded toward the edges */
 .dot-grid {
   background-image: radial-gradient(

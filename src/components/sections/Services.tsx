@@ -2,77 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import {
-  Layers,
-  ShoppingBag,
-  Blocks,
-  KeyRound,
-  CircleDot,
-  Code2,
-  Braces,
-  Boxes,
-  Database,
-  Cloud,
-  Lock,
-  Palette,
-  GitBranch,
-  Smartphone,
-} from "lucide-react";
+import { CircleDot, type LucideIcon } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import CheckList from "@/components/ui/CheckList";
+import { heroVariants, services, tagsA, tagsB } from "@/lib/data";
 
-// The first bento slot auto-paginates between these — same card, rotating content.
-const heroVariants = [
-  {
-    Icon: Layers,
-    title: "Full-Stack Web Apps",
-    body: "End-to-end React & Next.js front-ends with Node/Express APIs, databases and clean, typed code — shipped to production.",
-  },
-  {
-    Icon: Smartphone,
-    title: "iOS & Android Apps",
-    body: "React Native & Expo apps like Nestmate, sharing the same product logic and design system as the web across iOS and Android.",
-  },
-] as const;
-
-// image: "" → show a grayscale placeholder (drop a real screenshot to fill it).
-// Cards WITH an `image` key render wide (media + text); others are text-only.
-const services = [
-  {
-    Icon: Blocks,
-    title: "Reusable UI Systems",
-    body: "Component libraries and design-system-driven interfaces adopted across products to speed up delivery.",
-  },
-  {
-    Icon: KeyRound,
-    title: "Auth & Integrations",
-    body: "Google OAuth 2.0, RBAC, JWT sessions and third-party REST API integrations wired up securely end-to-end.",
-  },
-  {
-    Icon: ShoppingBag,
-    title: "Shopify Apps & Subscriptions",
-    body: "Subscription self-service portals, order & ticket tooling and Shopify API integrations that scale to thousands of users.",
-    image: "",
-  },
-] as const;
-
-const tagsA = [
-  { Icon: Code2, label: "React" },
-  { Icon: Braces, label: "TypeScript" },
-  { Icon: Boxes, label: "Next.js" },
-  { Icon: Database, label: "Node.js" },
-  { Icon: ShoppingBag, label: "Shopify API" },
-  { Icon: Layers, label: "Redux Toolkit" },
-];
-const tagsB = [
-  { Icon: Database, label: "MongoDB" },
-  { Icon: Code2, label: "Express.js" },
-  { Icon: Palette, label: "Tailwind CSS" },
-  { Icon: Lock, label: "Google OAuth" },
-  { Icon: Cloud, label: "REST APIs" },
-  { Icon: GitBranch, label: "CI/CD" },
-];
-
-function Tag({ Icon, label }: { Icon: typeof Code2; label: string }) {
+export function Tag({ Icon, label }: { Icon: LucideIcon; label: string }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface/50 px-4 py-2 font-mono text-xs tracking-tight text-fg/80">
       <Icon size={14} className="text-muted" />
@@ -152,6 +87,7 @@ function HeroServiceCard() {
           <p className="mt-2.5 text-sm leading-relaxed text-muted">
             {variant.body}
           </p>
+          <CheckList items={variant.highlights} />
         </div>
       </div>
     </div>
@@ -238,6 +174,7 @@ export default function Services() {
                       <p className="mt-2.5 text-sm leading-relaxed text-muted">
                         {s.body}
                       </p>
+                      <CheckList items={s.highlights} />
                     </div>
                   </div>
                 ) : (
@@ -249,6 +186,7 @@ export default function Services() {
                     <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
                       {s.body}
                     </p>
+                    <CheckList items={s.highlights} />
                   </div>
                 )}
               </div>

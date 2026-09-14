@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type Lenis from "lenis";
 import { Menu, X, FileText } from "lucide-react";
 import { navLinks, profile } from "@/lib/data";
 import StyleDock from "@/components/ui/StyleDock";
 import WaveText from "@/components/ui/WaveText";
-import AppleIcon from "@/app/apple-icon";
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [activeHref, setActiveHref] = useState("");
+  const [activeHash, setActiveHash] = useState("");
   const [indicator, setIndicator] = useState({ left: 0, width: 0, opacity: 0 });
 
   const pillRef = useRef<HTMLDivElement>(null);
@@ -24,10 +26,34 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scroll-spy: highlight whichever section currently sits in the focus band.
+  // Lock background scroll while the full-screen mobile menu is open —
+  // otherwise Lenis keeps the page behind it scrolling under touch drags.
   useEffect(() => {
-    const sections = navLinks
-      .map((l) => document.querySelector(l.href))
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+    if (open) {
+      lenis?.stop();
+      document.documentElement.style.overflow = "hidden";
+    } else {
+      lenis?.start();
+      document.documentElement.style.overflow = "";
+    }
+    return () => {
+      lenis?.start();
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
+
+  // Scroll-spy (homepage only): highlight whichever in-page section sits in
+  // the focus band. Links that point at other routes are matched by pathname
+  // instead, further down.
+  useEffect(() => {
+    if (pathname !== "/") {
+      setActiveHash("");
+      return;
+    }
+    const hashLinks = navLinks.filter((l) => l.href.includes("#"));
+    const sections = hashLinks
+      .map((l) => document.querySelector(l.href.slice(l.href.indexOf("#"))))
       .filter((el): el is Element => !!el);
     if (!sections.length) return;
 
@@ -38,18 +64,30 @@ export default function Navbar() {
         const top = visible.reduce((a, b) =>
           a.boundingClientRect.top < b.boundingClientRect.top ? a : b
         );
-        setActiveHref(`#${top.target.id}`);
+        setActiveHash(`#${top.target.id}`);
       },
       { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
+
+  // Which navLinks entry is "active" right now — either the scroll-spied
+  // in-page section (on the homepage) or whichever route we're on.
+  const activeNavHref =
+    navLinks.find((l) => {
+      const hashIdx = l.href.indexOf("#");
+      if (hashIdx !== -1) {
+        return pathname === "/" && l.href.slice(hashIdx) === activeHash;
+      }
+      if (l.href === "/projects") return pathname.startsWith("/projects");
+      return pathname === l.href;
+    })?.href ?? "";
 
   // Slide the highlight pill under whichever link is active.
   useEffect(() => {
     const update = () => {
-      const el = linkRefs.current[activeHref];
+      const el = linkRefs.current[activeNavHref];
       const container = pillRef.current;
       if (!el || !container) {
         setIndicator((v) => ({ ...v, opacity: 0 }));
@@ -62,25 +100,40 @@ export default function Navbar() {
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [activeHref]);
+  }, [activeNavHref]);
 
-  const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
+  // In-page hash links (About/Services/Experience) smooth-scroll via Lenis
+  // when already on "/". Off that route, let Link navigate normally — the
+  // SmoothScroll pathname effect jumps to the hash once the homepage mounts.
+  const onNavClick = (e: React.MouseEvent, href: string) => {
     setOpen(false);
-    const target = document.querySelector(href);
+    const hashIdx = href.indexOf("#");
+    if (hashIdx === -1 || pathname !== "/") return;
+    e.preventDefault();
+    const target = document.querySelector(href.slice(hashIdx));
     if (!target) return;
     const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
     if (lenis) lenis.scrollTo(target as HTMLElement, { offset: -72 });
     else target.scrollIntoView({ behavior: "smooth" });
   };
 
+  const onLogoClick = (e: React.MouseEvent) => {
+    setOpen(false);
+    if (pathname !== "/") return;
+    e.preventDefault();
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+    if (lenis) lenis.scrollTo(0, { offset: 0 });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50">
         <nav className="relative mx-auto flex h-20 max-w-7xl items-center justify-between pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] md:pl-10 md:pr-10">
-          <a
-            href="#top"
-            onClick={(e) => go(e, "#top")}
+          <Link
+            href="/"
+            scroll={false}
+            onClick={onLogoClick}
             className={`group flex items-center gap-2.5 font-display text-xl font-bold uppercase tracking-wide text-fg transition-all duration-500 ${
               scrolled
                 ? "rounded-full border border-line bg-surface/70 py-2 pl-2 pr-4 backdrop-blur-xl"
@@ -91,12 +144,12 @@ export default function Navbar() {
               P
               <span className="absolute bottom-[5px] right-[5px] h-[5px] w-[5px] rounded-full bg-accent" />
             </span>
-           
+
             <span>
               {profile.firstName}
               <span className="text-accent">.</span>
             </span>
-          </a>
+          </Link>
 
           <div
             ref={pillRef}
@@ -114,15 +167,16 @@ export default function Navbar() {
               }}
             />
             {navLinks.map((l, i) => {
-              const isActive = activeHref === l.href;
+              const isActive = activeNavHref === l.href;
               return (
-                <a
+                <Link
                   key={l.href}
                   ref={(el) => {
                     linkRefs.current[l.href] = el;
                   }}
                   href={l.href}
-                  onClick={(e) => go(e, l.href)}
+                  scroll={false}
+                  onClick={(e) => onNavClick(e, l.href)}
                   className={`group/wave relative z-10 flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors duration-300 ease-[cubic-bezier(0.37,0,0.63,1)] ${
                     isActive ? "text-fg" : "text-muted hover:text-fg"
                   }`}
@@ -139,7 +193,7 @@ export default function Navbar() {
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <WaveText text={l.label} />
-                </a>
+                </Link>
               );
             })}
           </div>
@@ -174,17 +228,18 @@ export default function Navbar() {
         }`}
       >
         {navLinks.map((l, i) => (
-          <a
+          <Link
             key={l.href}
             href={l.href}
-            onClick={(e) => go(e, l.href)}
+            scroll={false}
+            onClick={(e) => onNavClick(e, l.href)}
             className="flex items-baseline gap-3 font-display text-3xl font-semibold uppercase tracking-tight text-fg"
           >
             <span className="font-mono text-sm font-normal tracking-[0.15em] text-accent">
               {String(i + 1).padStart(2, "0")}
             </span>
             {l.label}
-          </a>
+          </Link>
         ))}
         <a
           href={profile.resumeUrl}

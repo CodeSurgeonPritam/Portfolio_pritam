@@ -56,7 +56,7 @@ export default function Faq() {
           </p>
           <div data-reveal className="mt-8">
             <SpotlightButton
-              href="#contact"
+              href="/contact"
               className="rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg ring-1 ring-white/10 transition duration-300 hover:ring-white/25"
             >
               <ArrowUpRight size={15} />

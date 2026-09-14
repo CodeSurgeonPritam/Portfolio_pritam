@@ -3,6 +3,22 @@
  * Edit here; every section reads from these typed structures.
  */
 
+import {
+  Layers,
+  Smartphone,
+  Blocks,
+  KeyRound,
+  ShoppingBag,
+  Code2,
+  Braces,
+  Boxes,
+  Database,
+  Cloud,
+  Lock,
+  Palette,
+  GitBranch,
+} from "lucide-react";
+
 export const profile = {
   name: "Pritam Kumar",
   firstName: "Pritam",
@@ -21,11 +37,18 @@ export const profile = {
   photo: "/image.png",
 } as const;
 
-export const stats: { value: number; suffix: string; label: string }[] = [
-  { value: 1000, suffix: "+", label: "Active users served" },
-  { value: 15, suffix: "+", label: "Reusable UI components" },
-  { value: 10, suffix: "+", label: "Subscription workflows" },
-  { value: 2, suffix: "", label: "Production products" },
+// `display`, when set, overrides the counted-up value entirely (e.g. "∞" —
+// not a real number, so nothing to animate).
+export const stats: {
+  value: number;
+  suffix: string;
+  label: string;
+  display?: string;
+}[] = [
+  { value: 2, suffix: "+", label: "Products shipped" },
+  { value: 1000, suffix: "+", label: "Real users reached" },
+  { value: 7, suffix: "+", label: "Technologies in production" },
+  { value: 0, suffix: "", label: "Ideas turned into products", display: "∞" },
 ];
 
 export interface SkillSubGroup {
@@ -395,6 +418,14 @@ export type Project = {
   images?: { desktop?: string; mobile?: string };
 };
 
+/** Builds the /projects/[slug] URL segment from a project's name. */
+export function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
 export const projects: Project[] = [
   {
     name: "FullCircle Customer Experience Dashboard",
@@ -523,10 +554,117 @@ export const socials: Social[] = [
   { label: "Email", href: "mailto:pritamskumar4@gmail.com", handle: "pritamskumar4@gmail.com" },
 ];
 
+// `highlights` are concrete, grounded capability bullets (not historical
+// totals — those already live in `stats`, shown once, in aggregate, on the
+// Services page's proof strip) — shown under each card on both the homepage
+// Services section and the standalone /services page, from this one source
+// so the two never drift apart.
+
+// The first Services bento slot auto-paginates between these — same card, rotating content.
+export const heroVariants = [
+  {
+    Icon: Layers,
+    title: "Full-Stack Web Apps",
+    body: "End-to-end React & Next.js front-ends with Node/Express APIs, databases and clean, typed code — shipped to production.",
+    highlights: [
+      "React, Next.js & TypeScript front-ends",
+      "Node.js/Express APIs, MongoDB & SQL",
+      "Auth, RBAC & production deployment",
+    ],
+  },
+  {
+    Icon: Smartphone,
+    title: "iOS & Android Apps",
+    body: "React Native & Expo apps like Nestmate, sharing the same product logic and design system as the web across iOS and Android.",
+    highlights: [
+      "React Native & Expo, cross-platform",
+      "Shared logic & design system with web",
+      "Native device APIs where needed",
+    ],
+  },
+] as const;
+
+// image: "" → show a grayscale placeholder (drop a real screenshot to fill it).
+// Cards WITH an `image` key render wide (media + text); others are text-only.
+export const services = [
+  {
+    Icon: Blocks,
+    title: "Reusable UI Systems",
+    body: "Component libraries and design-system-driven interfaces adopted across products to speed up delivery.",
+    highlights: [
+      "Dashboards, modals & panel components",
+      "Accessible & responsive by default",
+      "One system, reused across products",
+    ],
+  },
+  {
+    Icon: KeyRound,
+    title: "Auth & Integrations",
+    body: "Google OAuth 2.0, RBAC, JWT sessions and third-party REST API integrations wired up securely end-to-end.",
+    highlights: [
+      "Google OAuth 2.0 & JWT sessions",
+      "Role-based access control (RBAC)",
+      "Secure third-party REST integrations",
+    ],
+  },
+  {
+    Icon: ShoppingBag,
+    title: "Shopify Apps & Subscriptions",
+    body: "Subscription self-service portals, order & ticket tooling and Shopify API integrations that scale to thousands of users.",
+    image: "",
+    highlights: [
+      "Shopify Admin, Customer & Webhook APIs",
+      "Subscription & order management flows",
+      "Real-time order tracking & billing sync",
+    ],
+  },
+] as const;
+
+export const tagsA = [
+  { Icon: Code2, label: "React" },
+  { Icon: Braces, label: "TypeScript" },
+  { Icon: Boxes, label: "Next.js" },
+  { Icon: Database, label: "Node.js" },
+  { Icon: ShoppingBag, label: "Shopify API" },
+  { Icon: Layers, label: "Redux Toolkit" },
+];
+export const tagsB = [
+  { Icon: Database, label: "MongoDB" },
+  { Icon: Code2, label: "Express.js" },
+  { Icon: Palette, label: "Tailwind CSS" },
+  { Icon: Lock, label: "Google OAuth" },
+  { Icon: Cloud, label: "REST APIs" },
+  { Icon: GitBranch, label: "CI/CD" },
+];
+
+/** Real rates. Update here whenever they change. */
+export const PRICING: { monthly: number | null; perProject: number | null } = {
+  monthly: 3000,
+  perProject: 1500,
+};
+
+export type PricingMode = "monthly" | "project";
+
+export const INCLUDED: Record<PricingMode, string[]> = {
+  monthly: [
+    "Full-stack build (UI + API + database)",
+    "Regular progress updates",
+    "Clean, typed code you fully own",
+    "Pause or cancel anytime",
+  ],
+  project: [
+    "Full-stack build (UI + API + database)",
+    "Fixed scope & timeline",
+    "Clean, typed code you fully own",
+    "Post-launch support window",
+  ],
+};
+
 export const navLinks: { label: string; href: string }[] = [
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Work", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "/#about" },
+  { label: "Services", href: "/services" },
+  { label: "Work", href: "/projects" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Contact", href: "/contact" },
 ];
