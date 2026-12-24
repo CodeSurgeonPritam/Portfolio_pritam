@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Desktop with a real pointer — hover-only UI must stay visible everywhere else. */
+@custom-variant hoverable (@media (hover: hover) and (min-width: 48rem));
+
 /* ============================================================
    Dark-Cinematic palette — single committed dark look.
    Swap --accent in one line to re-skin the whole site.

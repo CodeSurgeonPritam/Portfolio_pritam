@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Search, Code2, Rocket } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import SpotlightButton from "@/components/ui/SpotlightButton";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 const steps = [
   {
@@ -36,17 +37,9 @@ const LAYERS = [
 
 export default function Approach() {
   const [active, setActive] = useState(0);
-  const [compact, setCompact] = useState(false);
+  const compact = useMediaQuery("(max-width: 640px)");
   const paused = useRef(false);
   const n = steps.length;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 640px)");
-    setCompact(mq.matches);
-    const onChange = () => setCompact(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

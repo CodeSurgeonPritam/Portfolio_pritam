@@ -6,7 +6,6 @@ import { Menu, X, FileText } from "lucide-react";
 import { navLinks, profile } from "@/lib/data";
 import StyleDock from "@/components/ui/StyleDock";
 import WaveText from "@/components/ui/WaveText";
-import AppleIcon from "@/app/apple-icon";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);

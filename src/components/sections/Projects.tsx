@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, Dot, ArrowRight, MonitorSmartphone } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Lock, MonitorSmartphone, Play } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import MagneticButton from "@/components/ui/MagneticButton";
 import ProjectModal from "@/components/ui/ProjectModal";
@@ -13,29 +13,102 @@ import { projects, type Project } from "@/lib/data";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-/** Full-bleed card background — a real screenshot if set in data.ts, a placeholder otherwise. */
-function ProjectMedia({ project }: { project: Project }) {
+const host = (href?: string) =>
+  href ? new URL(href).host.replace(/^www\./, "") : undefined;
+
+/** Browser-window frame around the screenshot, so every card reads as a live product. */
+function ProjectWindow({ project, index }: { project: Project; index: number }) {
   const image = project.images?.desktop ?? project.images?.mobile;
 
   return (
-    <div className="absolute inset-0">
-      {image ? (
-        <Image
-          src={image}
-          alt={`${project.name} preview`}
-          fill
-          sizes="(max-width: 768px) 100vw, 78vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-        />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#ededed] to-[#b4b4b4]">
-          <MonitorSmartphone
-            size={72}
-            strokeWidth={1.25}
-            className="text-[#15130f]/20"
-          />
+    <>
+      {/* window chrome */}
+      <div className="relative flex h-11 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4">
+        <div className="flex gap-1.5">
+          {[0, 1, 2].map((d) => (
+            <span key={d} className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
+          ))}
         </div>
-      )}
+        <div className="mx-auto flex min-w-0 items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-muted">
+          <Lock size={10} className="shrink-0" />
+          <span className="truncate">{host(project.href) ?? project.name}</span>
+        </div>
+        <span className="font-mono text-[11px] tabular-nums text-muted/60">
+          {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+        </span>
+      </div>
+
+      {/* screenshot — shown whole, never cropped */}
+      <div className="relative overflow-hidden">
+        {image ? (
+          <Image
+            src={image}
+            alt={`${project.name} preview`}
+            width={1920}
+            height={1200}
+            sizes="(max-width: 768px) 85vw, 60vw"
+            className="block h-auto w-full transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] hoverable:group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br from-[#ededed] to-[#b4b4b4]">
+            <MonitorSmartphone size={72} strokeWidth={1.25} className="text-[#15130f]/20" />
+          </div>
+        )}
+        {/* fades in under the hover panel so it sits on a calm base */}
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-black/50 via-black/10 to-transparent opacity-0 transition-opacity duration-500 hoverable:block hoverable:group-hover:opacity-100 hoverable:group-focus-within:opacity-100" />
+      </div>
+    </>
+  );
+}
+
+/** Name, summary, stack and links — a glass panel that rises on hover (desktop), always shown below on touch. */
+function ProjectDetails({ project }: { project: Project }) {
+  return (
+    <div className="pointer-events-none relative z-10 flex flex-1 flex-col gap-5 p-5 sm:p-6 hoverable:absolute hoverable:inset-x-3 hoverable:bottom-3 hoverable:flex-row hoverable:items-end hoverable:justify-between hoverable:rounded-2xl hoverable:border hoverable:border-white/10 hoverable:bg-black/65 hoverable:p-6 hoverable:opacity-0 hoverable:backdrop-blur-sm hoverable:translate-y-4 hoverable:transition-[opacity,transform] hoverable:duration-500 hoverable:ease-[cubic-bezier(0.22,1,0.36,1)] hoverable:group-hover:translate-y-0 hoverable:group-hover:opacity-100 hoverable:group-focus-within:translate-y-0 hoverable:group-focus-within:opacity-100">
+      <div className="min-w-0">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-fg/80">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--tint,currentColor)] shadow-[0_0_10px_var(--tint,currentColor)]" />
+          {project.status}
+        </span>
+        <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-fg md:text-3xl">
+          {project.name}
+        </h3>
+        <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-muted">
+          {project.meta}
+        </p>
+        <p className="mt-3 line-clamp-3 max-w-xl text-sm leading-relaxed text-fg/75 hoverable:line-clamp-2">
+          {project.summary}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {project.stack.map((s) => (
+            <span
+              key={s}
+              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-fg/60"
+            >
+              {s}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-auto flex shrink-0 items-center gap-2">
+        {project.playStore && (
+          <a
+            href={project.playStore}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor-label="Google Play"
+            onClick={(e) => e.stopPropagation()}
+            className="pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-fg/85 transition-colors hover:border-white/40 hover:text-fg"
+          >
+            <Play size={12} className="fill-current" />
+            Google Play
+          </a>
+        )}
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-fg text-bg transition-transform duration-300 group-hover:rotate-45">
+          <ArrowUpRight size={18} />
+        </span>
+      </div>
     </div>
   );
 }
@@ -80,28 +153,6 @@ export default function Projects() {
             },
           });
 
-          // parallax the giant index number inside each panel
-          const panels = gsap.utils.toArray<HTMLElement>(".panel");
-          panels.forEach((p) => {
-            const num = p.querySelector<HTMLElement>(".panel-index");
-            if (!num) return;
-            gsap.fromTo(
-              num,
-              { xPercent: 15 },
-              {
-                xPercent: -15,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: p,
-                  containerAnimation: tween,
-                  start: "left right",
-                  end: "right left",
-                  scrub: true,
-                },
-              }
-            );
-          });
-
           return () => {
             tween.scrollTrigger?.kill();
             tween.kill();
@@ -125,7 +176,8 @@ export default function Projects() {
             accent="shipped"
           />
           <p className="max-w-sm text-sm leading-relaxed text-muted">
-            Production products used by real teams and thousands of customers.
+            Products I&apos;ve designed, built and shipped end-to-end — live on
+            the web and Google Play.
             <span className="mt-2 hidden items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] text-accent md:flex">
               Scroll to explore <ArrowRight size={14} />
             </span>
@@ -144,79 +196,46 @@ export default function Projects() {
         >
           <div
             ref={track}
-            className="flex w-max snap-x snap-mandatory gap-6 px-6 pb-4 md:snap-none md:px-10"
+            className="flex w-max snap-x snap-mandatory gap-6 px-6 pb-4 md:snap-none md:gap-8 md:px-10"
           >
             {projects.map((p, i) => {
+              // Desktop width keeps the window (chrome + 16:10 shot) inside 60dvh.
               const cardClassName =
-                "panel glass group relative h-[65vh] w-[85vw] shrink-0 cursor-pointer snap-center overflow-hidden rounded-3xl transition-colors hover:border-accent/40 sm:h-[60vh] sm:w-[70vw] md:h-[54dvh] md:w-[78vw] lg:w-[70vw]";
+                "panel group relative flex w-[85vw] shrink-0 cursor-pointer snap-center flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0c0c0e] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] transition-colors duration-500 hover:border-white/20 sm:w-[70vw] md:w-[min(70vw,calc((60dvh_-_2.75rem)_*_1.6))]";
+              const style = p.tint ? ({ "--tint": p.tint } as CSSProperties) : undefined;
 
               const cardBody = (
                 <>
-                  <ProjectMedia project={p} />
-
-                  {/* scrim — keeps overlaid text legible over any background image */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/55 to-black/10" />
-
-                  {/* extra frosted blur behind the overlaid text, fading out toward the top */}
-                  <div className="absolute inset-0 backdrop-blur-lg [mask-image:linear-gradient(to_top,black,black_35%,transparent_75%)]" />
-
-                  {/* giant faded index */}
-                  <span
+                  {/* brand glow + hairline */}
+                  <div
                     aria-hidden
-                    className="panel-index pointer-events-none absolute -bottom-8 -right-2 select-none font-display text-[10rem] font-bold leading-none text-white/[0.07] md:text-[13rem]"
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-
-                  {/* content overlay */}
-                  <div className="relative z-10 flex h-full flex-col justify-end p-6 sm:p-7 md:p-8">
-                    <span className="inline-flex w-fit items-center gap-1 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-accent backdrop-blur-sm">
-                      <Dot size={16} className="-mx-1.5" />
-                      {p.status}
-                    </span>
-                    <h3 className="mt-4 line-clamp-2 font-display text-2xl font-semibold uppercase leading-tight tracking-tight text-fg transition-colors group-hover:text-accent md:text-4xl">
-                      {p.name}
-                    </h3>
-                    <p className="mt-2 font-mono text-xs uppercase tracking-[0.15em] text-muted">
-                      {p.meta}
-                    </p>
-                    <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-fg/80 md:text-base">
-                      {p.summary}
-                    </p>
-
-                    <div className="mt-6 flex items-end justify-between gap-4">
-                      <div className="flex flex-wrap gap-2">
-                        {p.stack.map((s) => (
-                          <span
-                            key={s}
-                            className="rounded-full border border-white/15 bg-black/30 px-3 py-1 font-mono text-[11px] text-fg/70 backdrop-blur-sm"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-black/20 text-muted backdrop-blur-sm transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-fg">
-                        <ArrowUpRight size={18} />
-                      </span>
-                    </div>
-                  </div>
+                    className="pointer-events-none absolute -top-28 left-1/2 h-56 w-2/3 -translate-x-1/2 rounded-full bg-[var(--tint,white)] opacity-[0.12] blur-3xl transition-opacity duration-500 group-hover:opacity-25"
+                  />
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tint,white)] to-transparent opacity-50 transition-opacity duration-500 group-hover:opacity-100"
+                  />
+                  <ProjectWindow project={p} index={i} />
+                  <ProjectDetails project={p} />
                 </>
               );
 
               if (p.href) {
+                // Card-sized link layered under the details, so the Play badge
+                // can be its own link without nesting <a> inside <a>.
                 return (
-                  <a
-                    key={p.name}
-                    href={p.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="hover"
-                    data-cursor-label="Visit live"
-                    aria-label={`Visit live — ${p.name}`}
-                    className={cardClassName}
-                  >
+                  <div key={p.name} className={cardClassName} style={style}>
+                    <a
+                      href={p.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="hover"
+                      data-cursor-label="Visit live"
+                      aria-label={`Visit live — ${p.name}`}
+                      className="absolute inset-0 z-[5] rounded-[1.75rem] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/40"
+                    />
                     {cardBody}
-                  </a>
+                  </div>
                 );
               }
 
@@ -236,14 +255,15 @@ export default function Projects() {
                     }
                   }}
                   className={cardClassName}
+                  style={style}
                 >
                   {cardBody}
                 </div>
               );
             })}
 
-            {/* closing CTA card */}
-            <div className="panel relative flex h-[65vh] w-[85vw] shrink-0 snap-center flex-col items-start justify-center gap-6 rounded-3xl border border-dashed border-line px-8 sm:h-[60vh] sm:w-[60vw] md:h-[54dvh] md:w-[32vw] md:px-10">
+            {/* closing CTA card — stretches to the project cards' height */}
+            <div className="panel relative flex min-h-[50vh] w-[85vw] shrink-0 snap-center flex-col items-start justify-center gap-6 rounded-[1.75rem] border border-dashed border-line px-8 sm:w-[60vw] md:min-h-0 md:w-[28vw] md:px-10">
               <p className="font-display text-3xl font-semibold uppercase leading-tight tracking-tight text-fg md:text-5xl">
                 Got a project
                 <br />

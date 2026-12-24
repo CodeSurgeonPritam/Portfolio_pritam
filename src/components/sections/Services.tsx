@@ -19,6 +19,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 // The first bento slot auto-paginates between these — same card, rotating content.
 const heroVariants = [
@@ -84,20 +85,18 @@ function Tag({ Icon, label }: { Icon: typeof Code2; label: string }) {
 /** First bento slot — auto-paginates between web and mobile, paused on hover. */
 function HeroServiceCard() {
   const [active, setActive] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const paused = useRef(false);
   const n = heroVariants.length;
   const intervalMs = 3500;
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setReduceMotion(reduce);
-    if (reduce) return;
+    if (reduceMotion) return;
     const id = window.setInterval(() => {
       if (!paused.current) setActive((a) => (a + 1) % n);
     }, intervalMs);
     return () => window.clearInterval(id);
-  }, [n]);
+  }, [n, reduceMotion]);
 
   const variant = heroVariants[active];
   const Icon = variant.Icon;
