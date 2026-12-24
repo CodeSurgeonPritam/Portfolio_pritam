@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Braces,
   LayoutTemplate,
-  Boxes,
   Server,
-  ShieldCheck,
   Database,
   ShoppingBag,
   Smartphone,
@@ -18,34 +16,36 @@ import {
   CircleDot,
   Asterisk,
 } from "lucide-react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { skillGroups } from "@/lib/data";
+import HeadingArc from "@/components/ui/HeadingArc";
 
+// Keyed by SkillGroup.title in data.ts — keep in sync when renaming groups.
 const ICONS: Record<string, typeof Braces> = {
+  "Programming Languages": Braces,
   "Frontend Engineering": LayoutTemplate,
-  "State & Data Management": Boxes,
   "Backend Engineering": Server,
-  "Authentication & Security": ShieldCheck,
   Database: Database,
-  "Commerce Engineering": ShoppingBag,
+  "E-commerce & SaaS": ShoppingBag,
   "Mobile Development": Smartphone,
   "Cloud & DevOps": Cloud,
-  "Developer Experience": Wrench,
+  "Developer Tools": Wrench,
   "Real-time Systems": Radio,
   "AI Engineering": Sparkles,
   "Engineering Practices": GitBranch,
 };
 
 const BLURB: Record<string, string> = {
+  "Programming Languages": "The languages I write production code in every day.",
   "Frontend Engineering": "Building fast, accessible, production-grade interfaces.",
-  "State & Data Management": "Keeping client state, forms and data fetching predictable.",
   "Backend Engineering": "APIs and services built to hold up under real load.",
-  "Authentication & Security": "Locking down access without getting in the user's way.",
   Database: "Modeling and querying data that scales cleanly.",
-  "Commerce Engineering": "Shopify-powered commerce, subscriptions and billing, end to end.",
+  "E-commerce & SaaS": "Shopify-powered commerce, subscriptions and billing, end to end.",
   "Mobile Development": "Taking the same product logic to iOS and Android.",
   "Cloud & DevOps": "Where I ship, host and collaborate.",
-  "Developer Experience": "The daily toolkit that keeps quality high and iteration fast.",
+  "Developer Tools": "The daily toolkit that keeps quality high and iteration fast.",
   "Real-time Systems": "Live updates, queues and background work, done right.",
   "AI Engineering": "Working faster with AI in the loop.",
   "Engineering Practices": "The habits and architecture choices behind every project.",
@@ -72,17 +72,32 @@ export default function Skills() {
   const [active, setActive] = useState(0);
   const paused = useRef(false);
   const n = skillGroups.length;
-  const group = skillGroups[active];
-  const Icon = ICONS[group.title] ?? Braces;
+  // Side-by-side layout: panels share one grid cell, so swapping them never
+  // changes the section height. Stacked (mobile) layout: only the active panel
+  // takes space, so it must not change on its own while someone is scrolling.
+  const sideBySide = useMediaQuery("(min-width: 768px)");
+  const autoplay = useMediaQuery(
+    "(min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference)"
+  );
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    if (!autoplay) return;
     const id = window.setInterval(() => {
       if (!paused.current) setActive((a) => (a + 1) % n);
     }, 3000);
     return () => window.clearInterval(id);
-  }, [n]);
+  }, [n, autoplay]);
+
+  // Stacked layout: the section height just changed, so re-measure the
+  // scroll-triggered reveals below it.
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    if (!sideBySide) ScrollTrigger.refresh();
+  }, [active, sideBySide]);
 
   // Lets other sections (e.g. About's focus areas) jump straight to a group.
   useEffect(() => {
@@ -107,20 +122,17 @@ export default function Skills() {
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         {/* centered header with arc glow, matching the rest of the site */}
         <div className="relative text-center">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 -top-32 h-120 w-120 max-w-[80vw] -translate-x-1/2 rounded-full [background:radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_60%)]"
-          />
+          <HeadingArc />
           <span
             data-reveal
-            className="relative inline-flex items-center gap-2 rounded-full border border-line bg-surface/50 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-muted"
+            className="badge-lines relative inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-xs text-fg/80 backdrop-blur-sm"
           >
-           <CircleDot size={13} className="text-accent" />
+           <CircleDot size={11} className="text-accent" />
           <span className="shimmer-text">Skills</span>
           </span>
           <h2
             data-reveal
-            className="relative mt-6 font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl md:text-6xl"
+            className="relative mt-6 font-display text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-fg md:text-[2.75rem]"
           >
             Skills &amp; <em className="serif-italic">stack</em>
           </h2>
@@ -170,39 +182,55 @@ export default function Skills() {
             })}
           </div>
 
-          <div key={active} className="pt-1 animate-[slideInLR_0.5s_ease]">
-            <div className="flex items-center gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
-                <Icon size={22} />
-              </span>
-              <div>
-                <p className="font-display text-2xl font-semibold tracking-tight text-fg">
-                  {group.title}
-                </p>
-                <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
-                  {group.subGroups.reduce((n, sg) => n + sg.skills.length, 0)} skills
-                </p>
-              </div>
-            </div>
+          <div className="grid">
+            {skillGroups.map((group, i) => {
+              const isActive = i === active;
+              const Icon = ICONS[group.title] ?? Braces;
+              return (
+                <div
+                  key={group.title}
+                  aria-hidden={!isActive}
+                  className={`pt-1 [grid-area:1/1] ${
+                    isActive
+                      ? "animate-[slideInLR_0.5s_ease]"
+                      : "hidden md:invisible md:block"
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                      <Icon size={22} />
+                    </span>
+                    <div>
+                      <p className="font-display text-2xl font-semibold tracking-tight text-fg">
+                        {group.title}
+                      </p>
+                      <p className=" text-[13px] text-muted">
+                        {group.subGroups.reduce((n, sg) => n + sg.skills.length, 0)} skills
+                      </p>
+                    </div>
+                  </div>
 
-            <p className="mt-6 max-w-md text-base leading-relaxed text-muted">
-              {BLURB[group.title]}
-            </p>
-
-            <div className="mt-8 space-y-7">
-              {group.subGroups.map((sg) => (
-                <div key={sg.label}>
-                  <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-accent/70">
-                    {sg.label}
+                  <p className="mt-6 max-w-md text-base leading-relaxed text-muted">
+                    {BLURB[group.title]}
                   </p>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {sg.skills.map((s) => (
-                      <SkillPill key={s} label={s} />
+
+                  <div className="mt-8 space-y-7">
+                    {group.subGroups.map((sg) => (
+                      <div key={sg.label}>
+                        <p className="mb-3 text-xs text-accent/70">
+                          {sg.label}
+                        </p>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {sg.skills.map((s) => (
+                            <SkillPill key={s} label={s} />
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
       </div>

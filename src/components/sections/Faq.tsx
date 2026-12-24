@@ -8,7 +8,7 @@ import SpotlightButton from "@/components/ui/SpotlightButton";
 const faqs = [
   {
     q: "What do you build?",
-    a: "Full-stack web apps end-to-end — React & Next.js front-ends, Node/Express APIs, databases, auth and Shopify integrations. I've shipped production tooling used by 1,000+ users.",
+    a: "Full-stack web apps end-to-end — React & Next.js front-ends, Node/Express APIs, databases, auth and Shopify integrations. I've shipped 5+ products to production, used by 5,000+ users.",
   },
   {
     q: "What's your typical process?",
@@ -43,7 +43,7 @@ export default function Faq() {
         <div>
           <h2
             data-reveal
-            className="font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl md:text-6xl"
+            className="font-display text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-fg md:text-[2.75rem]"
           >
             Your Questions <em className="serif-italic">Answered</em>
           </h2>
@@ -57,7 +57,7 @@ export default function Faq() {
           <div data-reveal className="mt-8">
             <SpotlightButton
               href="#contact"
-              className="rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg ring-1 ring-white/10 transition duration-300 hover:ring-white/25"
+              className="rounded-full bg-[#0e0e0e] px-6 py-3.5 text-[13px] text-fg ring-1 ring-white/10 transition duration-300 hover:ring-white/25"
             >
               <ArrowUpRight size={15} />
               Contact me

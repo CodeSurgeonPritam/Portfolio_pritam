@@ -15,7 +15,6 @@ import "./globals.css";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
 import ScrollProgress from "@/components/layout/ScrollProgress";
-import Preloader from "@/components/ui/Preloader";
 import Cursor from "@/components/ui/Cursor";
 import { profile } from "@/lib/data";
 
@@ -121,13 +120,12 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var f=localStorage.getItem('display-font');if(f)document.documentElement.dataset.font=f;var a=localStorage.getItem('accent');if(a)document.documentElement.dataset.accent=a;}catch(e){}",
+              "document.documentElement.classList.add('js');try{var f=localStorage.getItem('display-font');if(f)document.documentElement.dataset.font=f;var a=localStorage.getItem('accent');if(a)document.documentElement.dataset.accent=a;}catch(e){}",
           }}
         />
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <Preloader />
         <Cursor />
         <SmoothScroll>
           <Navbar />

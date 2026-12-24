@@ -22,7 +22,7 @@ export default function CircularBadge({
           />
         </defs>
         <text
-          className="font-mono"
+          className=""
           style={{
             fill: "#fff",
             fontSize: "16px",

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Palette, Type, X } from "lucide-react";
 import { ACCENTS, DEFAULT_ACCENT, ACCENT_STORAGE_KEY } from "@/color/accents";
 
 const FONTS = [
+  { id: "inter", label: "Inter", css: "var(--font-inter)" },
   { id: "sora", label: "Sora", css: "var(--font-sora)" },
   { id: "bricolage", label: "Bricolage", css: "var(--font-bricolage)" },
   { id: "space-grotesk", label: "Space Grotesk", css: "var(--font-space-grotesk)" },
@@ -15,41 +16,57 @@ const FONTS = [
   { id: "instrument", label: "Instrument Serif", css: "var(--font-instrument)" },
 ] as const;
 
-const FONT_DEFAULT = "jura";
+const FONT_DEFAULT = "inter";
 const FONT_STORAGE_KEY = "display-font";
+
+const validFont = (id?: string) =>
+  FONTS.some((f) => f.id === id) ? id! : FONT_DEFAULT;
+const validAccent = (id?: string) =>
+  ACCENTS.some((a) => a.id === id) ? id! : DEFAULT_ACCENT;
+
+/** Writes the choice to <html data-*> (drives the CSS) and persists it. */
+function applyChoice(key: "font" | "accent", storageKey: string, id: string) {
+  document.documentElement.dataset[key] = id;
+  try {
+    localStorage.setItem(storageKey, id);
+  } catch {}
+}
+
+// <html data-font / data-accent> is the source of truth (set pre-hydration by
+// the inline script in layout.tsx), so read it as an external store.
+function subscribeRootData(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-font", "data-accent"],
+  });
+  return () => observer.disconnect();
+}
 
 /** Fixed right-edge tab that opens a bottom sheet with the font + accent pickers. */
 export default function StyleDock() {
   const [open, setOpen] = useState(false);
-  const [font, setFont] = useState<string>(FONT_DEFAULT);
-  const [accent, setAccent] = useState<string>(DEFAULT_ACCENT);
+  const font = useSyncExternalStore(
+    subscribeRootData,
+    () => validFont(document.documentElement.dataset.font),
+    () => FONT_DEFAULT
+  );
+  const accent = useSyncExternalStore(
+    subscribeRootData,
+    () => validAccent(document.documentElement.dataset.accent),
+    () => DEFAULT_ACCENT
+  );
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  // Replace stale/unknown stored values with the defaults.
   useEffect(() => {
-    const activeFont = document.documentElement.dataset.font || FONT_DEFAULT;
-    const validFont = FONTS.some((f) => f.id === activeFont)
-      ? activeFont
-      : FONT_DEFAULT;
-    if (validFont !== activeFont) {
-      document.documentElement.dataset.font = validFont;
-      try {
-        localStorage.setItem(FONT_STORAGE_KEY, validFont);
-      } catch {}
-    }
-    setFont(validFont);
-
-    const activeAccent = document.documentElement.dataset.accent || DEFAULT_ACCENT;
-    const validAccent = ACCENTS.some((a) => a.id === activeAccent)
-      ? activeAccent
-      : DEFAULT_ACCENT;
-    if (validAccent !== activeAccent) {
-      document.documentElement.dataset.accent = validAccent;
-      try {
-        localStorage.setItem(ACCENT_STORAGE_KEY, validAccent);
-      } catch {}
-    }
-    setAccent(validAccent);
+    const { font: storedFont, accent: storedAccent } =
+      document.documentElement.dataset;
+    if (storedFont && storedFont !== validFont(storedFont))
+      applyChoice("font", FONT_STORAGE_KEY, FONT_DEFAULT);
+    if (storedAccent && storedAccent !== validAccent(storedAccent))
+      applyChoice("accent", ACCENT_STORAGE_KEY, DEFAULT_ACCENT);
   }, []);
 
   useEffect(() => {
@@ -81,20 +98,12 @@ export default function StyleDock() {
   };
 
   const chooseFont = (id: string) => {
-    document.documentElement.dataset.font = id;
-    try {
-      localStorage.setItem(FONT_STORAGE_KEY, id);
-    } catch {}
-    setFont(id);
+    applyChoice("font", FONT_STORAGE_KEY, id);
     window.dispatchEvent(new Event("resize"));
   };
 
   const chooseAccent = (id: string) => {
-    document.documentElement.dataset.accent = id;
-    try {
-      localStorage.setItem(ACCENT_STORAGE_KEY, id);
-    } catch {}
-    setAccent(id);
+    applyChoice("accent", ACCENT_STORAGE_KEY, id);
     window.dispatchEvent(new Event("resize"));
   };
 
@@ -131,7 +140,7 @@ export default function StyleDock() {
           className="glass w-full max-w-2xl rounded-3xl border border-line p-6 shadow-2xl md:p-8"
         >
           <div className="flex items-center justify-between">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+            <p className=" text-xs text-muted">
               Style settings
             </p>
             <button
@@ -145,7 +154,7 @@ export default function StyleDock() {
 
           <div className="mt-5 grid gap-6 sm:grid-cols-2">
             <div>
-              <p className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
+              <p className="mb-3 flex items-center gap-2 text-[11px] text-muted">
                 <Type size={12} className="text-accent" />
                 Display font
               </p>
@@ -168,7 +177,7 @@ export default function StyleDock() {
             </div>
 
             <div>
-              <p className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
+              <p className="mb-3 flex items-center gap-2 text-[11px] text-muted">
                 <Palette size={12} className="text-accent" />
                 Accent colour
               </p>

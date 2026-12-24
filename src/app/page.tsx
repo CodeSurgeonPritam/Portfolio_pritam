@@ -9,6 +9,8 @@ import Comparison from "@/components/sections/Comparison";
 import Pricing from "@/components/sections/Pricing";
 import Faq from "@/components/sections/Faq";
 import Contact from "@/components/sections/Contact";
+import StackMarquee from "@/components/sections/StackMarquee";
+import WhyMe from "@/components/sections/WhyMe";
 import Footer from "@/components/layout/Footer";
 
 export default function Home() {
@@ -21,10 +23,12 @@ export default function Home() {
       <Services />
       <Approach />
       <Projects />
+      <StackMarquee />
+      <WhyMe />
       <Comparison />
       <Pricing />
-      <Contact />
       <Faq />
+      <Contact />
       <Footer />
     </main>
   );

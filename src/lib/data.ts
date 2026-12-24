@@ -10,7 +10,7 @@ export const profile = {
   role: "Full Stack Developer",
   location: "India · Remote",
   tagline:
-    "Full Stack Developer with 1+ year of US-startup experience in React, TypeScript, Node.js and Shopify — shipping production tools for 1,000+ users.",
+    "Full Stack Developer with 1+ year of US-startup experience in React, TypeScript, Node.js and Shopify — shipping 5+ production products used by 5,000+ users.",
   intro:
     "I build fast, reliable web products end-to-end — from reusable component systems and auth to Shopify-integrated dashboards and customer portals. Currently crafting production tooling that real teams and thousands of users rely on every day.",
   email: "pritamskumar4@gmail.com",
@@ -22,10 +22,10 @@ export const profile = {
 } as const;
 
 export const stats: { value: number; suffix: string; label: string }[] = [
-  { value: 1000, suffix: "+", label: "Active users served" },
+  { value: 5000, suffix: "+", label: "Active users served" },
   { value: 15, suffix: "+", label: "Reusable UI components" },
   { value: 10, suffix: "+", label: "Subscription workflows" },
-  { value: 2, suffix: "", label: "Production products" },
+  { value: 5, suffix: "+", label: "Production products" },
 ];
 
 export interface SkillSubGroup {
@@ -390,12 +390,81 @@ export type Project = {
   highlights: string[];
   stack: string[];
   href?: string;
+  /** Google Play listing — shown as a separate badge on the card. */
+  playStore?: string;
+  /** Brand colour for the card's glow and status dot. */
+  tint?: string;
+  /** Short chips shown above the name on the project card. */
+  tags?: string[];
   /** Drop real screenshots here — desktop (~16:10) and mobile (~9:19.5) crops.
    *  Left unset, the project card shows a wireframe skeleton in their place. */
   images?: { desktop?: string; mobile?: string };
 };
 
 export const projects: Project[] = [
+  {
+    name: "Pavati",
+    meta: "Billing, stock & udhar app for Indian shops · Web + Android",
+    status: "Live",
+    summary:
+      "Bills, stock and udhar for medical, kirana, agri, auto, sweets and cloth shops — works without internet, in English and हिंदी.",
+    highlights: [
+      "GST or plain bills in seconds, with stock and udhar tracked in the same flow.",
+      "Offline-first, so the counter keeps billing when the internet drops.",
+      "Udhar reminders and bills shared over WhatsApp, in English and Hindi.",
+    ],
+    stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Prisma", "Tailwind CSS"],
+    href: "https://pavati.app/",
+    tags: ["SaaS", "Web + Android"],
+    tint: "#f2c230",
+    images: {
+      desktop: "/projectAssets/pavatiDesktop.jpg",
+      mobile: "/projectAssets/pavatiMobile.jpg",
+    },
+  },
+  {
+    name: "Kutira",
+    meta: "Shared-living app for flatmates · Web + Android",
+    status: "Live",
+    summary:
+      "Split rent, settle bills on UPI, rotate chores and share a pantry list — one app that runs the whole flatshare.",
+    highlights: [
+      "One household ledger with equal, percentage or custom splits and recurring rent.",
+      "One-tap UPI settle-up, chore rotations and a workload view across the flat.",
+      "Live shared shopping list, house rules, polls and a Find Roomie board.",
+    ],
+    stack: ["Next.js", "React Native", "TypeScript", "Node.js", "MongoDB"],
+    href: "https://www.kutira.app/",
+    tags: ["Consumer", "Web + Android"],
+    tint: "#a3e635",
+    playStore: "https://play.google.com/store/apps/details?id=com.pritam143.nestmate",
+    images: {
+      desktop: "/projectAssets/kutiraDesktop.jpg",
+      mobile: "/projectAssets/kutiraMobile.jpg",
+    },
+  },
+  {
+    name: "LakshyaPath",
+    meta: "Exam prep & mock tests · Web + Android",
+    status: "Live",
+    summary:
+      "Mock tests, previous papers, notes and study groups for Indian competitive exams — joining up what you read, the test you sit and the mistakes you repeat.",
+    highlights: [
+      "Full mocks in the real exam pattern, plus subject, topic and previous-year papers.",
+      "Study groups with a shared day-wise plan, daily tests and a group leaderboard.",
+      "Tracks weak chapters from your answers, in English and Hindi.",
+    ],
+    stack: ["Next.js", "TypeScript", "Android"],
+    href: "https://www.lakshyapath.com/",
+    tags: ["EdTech", "Web + Android"],
+    tint: "#f5a524",
+    playStore: "https://play.google.com/store/apps/details?id=com.lakshyapath.app",
+    images: {
+      desktop: "/projectAssets/lakshyapathDesktop.jpg",
+      mobile: "/projectAssets/lakshyapathMobile.jpg",
+    },
+  },
+  /* Hidden for now — restore by moving entries back above.
   {
     name: "FullCircle Customer Experience Dashboard",
     meta: "Agent-facing enterprise dashboard",
@@ -470,6 +539,7 @@ export const projects: Project[] = [
       mobile: "/projectAssets/orbitMobile.png",
     },
   },
+  */
 ];
 
 export type Experience = {
@@ -497,7 +567,7 @@ export const experience: Experience[] = [
 ];
 
 export const education = {
-  degree: "B.Tech — Computer Science (AI & ML)",
+  degree: "B.Tech · Computer Science (AI & ML)",
   school: "Lakshmi Narain College of Technology, Bhopal",
   period: "Oct 2022 — Jun 2025",
   score: "CGPA 7.77 / 10",
