@@ -5,6 +5,7 @@ import { Palette, Type, X } from "lucide-react";
 import { ACCENTS, DEFAULT_ACCENT, ACCENT_STORAGE_KEY } from "@/color/accents";
 
 const FONTS = [
+  { id: "inter", label: "Inter", css: "var(--font-inter)" },
   { id: "sora", label: "Sora", css: "var(--font-sora)" },
   { id: "bricolage", label: "Bricolage", css: "var(--font-bricolage)" },
   { id: "space-grotesk", label: "Space Grotesk", css: "var(--font-space-grotesk)" },
@@ -15,7 +16,7 @@ const FONTS = [
   { id: "instrument", label: "Instrument Serif", css: "var(--font-instrument)" },
 ] as const;
 
-const FONT_DEFAULT = "jura";
+const FONT_DEFAULT = "inter";
 const FONT_STORAGE_KEY = "display-font";
 
 const validFont = (id?: string) =>
@@ -139,7 +140,7 @@ export default function StyleDock() {
           className="glass w-full max-w-2xl rounded-3xl border border-line p-6 shadow-2xl md:p-8"
         >
           <div className="flex items-center justify-between">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+            <p className=" text-xs text-muted">
               Style settings
             </p>
             <button
@@ -153,7 +154,7 @@ export default function StyleDock() {
 
           <div className="mt-5 grid gap-6 sm:grid-cols-2">
             <div>
-              <p className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
+              <p className="mb-3 flex items-center gap-2 text-[11px] text-muted">
                 <Type size={12} className="text-accent" />
                 Display font
               </p>
@@ -176,7 +177,7 @@ export default function StyleDock() {
             </div>
 
             <div>
-              <p className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
+              <p className="mb-3 flex items-center gap-2 text-[11px] text-muted">
                 <Palette size={12} className="text-accent" />
                 Accent colour
               </p>

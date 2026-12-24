@@ -10,7 +10,7 @@ export const profile = {
   role: "Full Stack Developer",
   location: "India · Remote",
   tagline:
-    "Full Stack Developer with 1+ year of US-startup experience in React, TypeScript, Node.js and Shopify — shipping production tools for 1,000+ users.",
+    "Full Stack Developer with 1+ year of US-startup experience in React, TypeScript, Node.js and Shopify — shipping 5+ production products used by 5,000+ users.",
   intro:
     "I build fast, reliable web products end-to-end — from reusable component systems and auth to Shopify-integrated dashboards and customer portals. Currently crafting production tooling that real teams and thousands of users rely on every day.",
   email: "pritamskumar4@gmail.com",
@@ -22,10 +22,10 @@ export const profile = {
 } as const;
 
 export const stats: { value: number; suffix: string; label: string }[] = [
-  { value: 1000, suffix: "+", label: "Active users served" },
+  { value: 5000, suffix: "+", label: "Active users served" },
   { value: 15, suffix: "+", label: "Reusable UI components" },
   { value: 10, suffix: "+", label: "Subscription workflows" },
-  { value: 2, suffix: "", label: "Production products" },
+  { value: 5, suffix: "+", label: "Production products" },
 ];
 
 export interface SkillSubGroup {
@@ -394,6 +394,8 @@ export type Project = {
   playStore?: string;
   /** Brand colour for the card's glow and status dot. */
   tint?: string;
+  /** Short chips shown above the name on the project card. */
+  tags?: string[];
   /** Drop real screenshots here — desktop (~16:10) and mobile (~9:19.5) crops.
    *  Left unset, the project card shows a wireframe skeleton in their place. */
   images?: { desktop?: string; mobile?: string };
@@ -413,6 +415,7 @@ export const projects: Project[] = [
     ],
     stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Prisma", "Tailwind CSS"],
     href: "https://pavati.app/",
+    tags: ["SaaS", "Web + Android"],
     tint: "#f2c230",
     images: {
       desktop: "/projectAssets/pavatiDesktop.jpg",
@@ -432,6 +435,7 @@ export const projects: Project[] = [
     ],
     stack: ["Next.js", "React Native", "TypeScript", "Node.js", "MongoDB"],
     href: "https://www.kutira.app/",
+    tags: ["Consumer", "Web + Android"],
     tint: "#a3e635",
     playStore: "https://play.google.com/store/apps/details?id=com.pritam143.nestmate",
     images: {
@@ -452,6 +456,7 @@ export const projects: Project[] = [
     ],
     stack: ["Next.js", "TypeScript", "Android"],
     href: "https://www.lakshyapath.com/",
+    tags: ["EdTech", "Web + Android"],
     tint: "#f5a524",
     playStore: "https://play.google.com/store/apps/details?id=com.lakshyapath.app",
     images: {
@@ -562,7 +567,7 @@ export const experience: Experience[] = [
 ];
 
 export const education = {
-  degree: "B.Tech — Computer Science (AI & ML)",
+  degree: "B.Tech · Computer Science (AI & ML)",
   school: "Lakshmi Narain College of Technology, Bhopal",
   period: "Oct 2022 — Jun 2025",
   score: "CGPA 7.77 / 10",

@@ -88,7 +88,7 @@ export default function ProjectModal({
         </button>
 
         <div className="relative">
-          <span className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-accent">
+          <span className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[11px] text-accent">
             <Dot size={16} className="-mx-1.5" />
             {project.status}
           </span>
@@ -96,7 +96,7 @@ export default function ProjectModal({
           <h3 className="mt-5 pr-10 font-display text-3xl font-semibold uppercase leading-tight tracking-tight text-fg md:text-4xl">
             {project.name}
           </h3>
-          <p className="mt-2 font-mono text-xs uppercase tracking-[0.15em] text-muted">
+          <p className="mt-2 text-[13px] text-muted">
             {project.meta}
           </p>
 
@@ -117,7 +117,7 @@ export default function ProjectModal({
             {project.stack.map((s) => (
               <span
                 key={s}
-                className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-fg/70"
+                className="rounded-full border border-line px-3 py-1 text-xs text-fg/70"
               >
                 {s}
               </span>
@@ -129,7 +129,7 @@ export default function ProjectModal({
               href={project.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-9 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-accent-fg transition-transform hover:scale-[1.03]"
+              className="mt-9 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-[13px] text-accent-fg transition-transform hover:scale-[1.03]"
             >
               Visit live
               <ArrowUpRight size={15} />

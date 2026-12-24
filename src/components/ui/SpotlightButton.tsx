@@ -38,7 +38,7 @@ export default function SpotlightButton({
       rel={target === "_blank" ? "noopener noreferrer" : undefined}
       onMouseMove={onMove}
       data-cursor="hover"
-      className={`spotlight-btn group relative inline-flex items-center overflow-hidden ${className}`}
+      className={`spotlight-btn group relative inline-flex items-center ${className}`}
     >
       <span aria-hidden className="spotlight-btn-glow" />
       <span className="relative z-[1] inline-flex items-center gap-2">

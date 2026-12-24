@@ -1,296 +1,194 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, ArrowRight, Lock, MonitorSmartphone, Play } from "lucide-react";
-import SectionHeading from "@/components/ui/SectionHeading";
-import MagneticButton from "@/components/ui/MagneticButton";
-import ProjectModal from "@/components/ui/ProjectModal";
-import { projects, type Project } from "@/lib/data";
+import { ArrowUpRight, CircleDot, Lock, MonitorSmartphone, Play } from "lucide-react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
+import HeadingArc from "@/components/ui/HeadingArc";
+import SpotlightButton from "@/components/ui/SpotlightButton";
+import { GithubIcon } from "@/components/ui/BrandIcons";
+import { projects, socials, type Project } from "@/lib/data";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+// Copies of the list per half of the looping track — each half must be wider
+// than the viewport, or the loop seam shows on wide screens.
+const COPIES_PER_HALF = 3;
 
 const host = (href?: string) =>
   href ? new URL(href).host.replace(/^www\./, "") : undefined;
 
-/** Browser-window frame around the screenshot, so every card reads as a live product. */
-function ProjectWindow({ project, index }: { project: Project; index: number }) {
+function ProjectCard({ project, hidden }: { project: Project; hidden: boolean }) {
   const image = project.images?.desktop ?? project.images?.mobile;
+  const style = project.tint ? ({ "--tint": project.tint } as CSSProperties) : undefined;
+  const tab = hidden ? -1 : undefined;
 
   return (
-    <>
-      {/* window chrome */}
-      <div className="relative flex h-11 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4">
-        <div className="flex gap-1.5">
-          {[0, 1, 2].map((d) => (
-            <span key={d} className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
-          ))}
-        </div>
-        <div className="mx-auto flex min-w-0 items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-muted">
-          <Lock size={10} className="shrink-0" />
-          <span className="truncate">{host(project.href) ?? project.name}</span>
-        </div>
-        <span className="font-mono text-[11px] tabular-nums text-muted/60">
-          {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
-        </span>
-      </div>
+    <article
+      aria-hidden={hidden || undefined}
+      style={style}
+      className="group relative w-[min(82vw,26rem)] shrink-0 md:w-[30rem]"
+    >
+      {/* card-sized link under the content, so the Play badge can be its own link */}
+      {project.href && (
+        <a
+          href={project.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={tab}
+          data-cursor="hover"
+          data-cursor-label="Visit live"
+          aria-label={`Visit live — ${project.name}`}
+          className="absolute inset-0 z-[5] rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        />
+      )}
 
-      {/* screenshot — shown whole, never cropped */}
-      <div className="relative overflow-hidden">
-        {image ? (
-          <Image
-            src={image}
-            alt={`${project.name} preview`}
-            width={1920}
-            height={1200}
-            sizes="(max-width: 768px) 85vw, 60vw"
-            className="block h-auto w-full transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] hoverable:group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br from-[#ededed] to-[#b4b4b4]">
-            <MonitorSmartphone size={72} strokeWidth={1.25} className="text-[#15130f]/20" />
+      {/* framed screenshot */}
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0c0c0e] p-1.5 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:border-white/20">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-20 left-1/2 h-40 w-2/3 -translate-x-1/2 rounded-full bg-[var(--tint,white)] opacity-[0.12] blur-3xl transition-opacity duration-500 group-hover:opacity-30"
+        />
+        <div className="relative overflow-hidden rounded-[1.1rem] border border-white/[0.06]">
+          <div className="flex h-8 items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-3">
+            <div className="flex gap-1">
+              {[0, 1, 2].map((d) => (
+                <span key={d} className="h-2 w-2 rounded-full bg-white/[0.12]" />
+              ))}
+            </div>
+            <div className="mx-auto flex min-w-0 items-center gap-1 text-[11px] text-muted">
+              <Lock size={9} className="shrink-0" />
+              <span className="truncate">{host(project.href) ?? project.name}</span>
+            </div>
+            <span className="w-8" />
           </div>
-        )}
-        {/* fades in under the hover panel so it sits on a calm base */}
-        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-black/50 via-black/10 to-transparent opacity-0 transition-opacity duration-500 hoverable:block hoverable:group-hover:opacity-100 hoverable:group-focus-within:opacity-100" />
+          {image ? (
+            <Image
+              src={image}
+              alt={`${project.name} preview`}
+              width={1920}
+              height={1200}
+              sizes="(max-width: 768px) 82vw, 30rem"
+              className="block h-auto w-full transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br from-[#ededed] to-[#b4b4b4]">
+              <MonitorSmartphone size={56} strokeWidth={1.25} className="text-[#15130f]/20" />
+            </div>
+          )}
+        </div>
       </div>
-    </>
-  );
-}
 
-/** Name, summary, stack and links — a glass panel that rises on hover (desktop), always shown below on touch. */
-function ProjectDetails({ project }: { project: Project }) {
-  return (
-    <div className="pointer-events-none relative z-10 flex flex-1 flex-col gap-5 p-5 sm:p-6 hoverable:absolute hoverable:inset-x-3 hoverable:bottom-3 hoverable:flex-row hoverable:items-end hoverable:justify-between hoverable:rounded-2xl hoverable:border hoverable:border-white/10 hoverable:bg-black/65 hoverable:p-6 hoverable:opacity-0 hoverable:backdrop-blur-sm hoverable:translate-y-4 hoverable:transition-[opacity,transform] hoverable:duration-500 hoverable:ease-[cubic-bezier(0.22,1,0.36,1)] hoverable:group-hover:translate-y-0 hoverable:group-hover:opacity-100 hoverable:group-focus-within:translate-y-0 hoverable:group-focus-within:opacity-100">
-      <div className="min-w-0">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-fg/80">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--tint,currentColor)] shadow-[0_0_10px_var(--tint,currentColor)]" />
-          {project.status}
-        </span>
-        <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-fg md:text-3xl">
-          {project.name}
-        </h3>
-        <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-muted">
-          {project.meta}
-        </p>
-        <p className="mt-3 line-clamp-3 max-w-xl text-sm leading-relaxed text-fg/75 hoverable:line-clamp-2">
-          {project.summary}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {project.stack.map((s) => (
+      {/* details */}
+      <div className="pointer-events-none relative z-10 px-1 pt-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {project.tags?.map((t) => (
             <span
-              key={s}
-              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-fg/60"
+              key={t}
+              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-fg/70"
             >
-              {s}
+              {t}
             </span>
           ))}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-fg/70">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--tint,currentColor)] shadow-[0_0_8px_var(--tint,currentColor)]" />
+            {project.status}
+          </span>
         </div>
-      </div>
-
-      <div className="mt-auto flex shrink-0 items-center gap-2">
+        <div className="mt-3 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="font-display text-[1.75rem] font-medium leading-tight tracking-[-0.02em] text-fg">
+              {project.name}
+            </h3>
+            <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">
+              {project.summary}
+            </p>
+          </div>
+          <span className="mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 text-fg/70 transition-all duration-300 group-hover:border-white/30 group-hover:bg-fg group-hover:text-bg">
+            <ArrowUpRight size={17} />
+          </span>
+        </div>
         {project.playStore && (
           <a
             href={project.playStore}
             target="_blank"
             rel="noopener noreferrer"
+            tabIndex={tab}
             data-cursor-label="Google Play"
-            onClick={(e) => e.stopPropagation()}
-            className="pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-fg/85 transition-colors hover:border-white/40 hover:text-fg"
+            className="pointer-events-auto mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-fg/85 transition-colors hover:border-white/30 hover:text-fg"
           >
-            <Play size={12} className="fill-current" />
-            Google Play
+            <Play size={11} className="fill-current" />
+            Get it on Google Play
           </a>
         )}
-        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-fg text-bg transition-transform duration-300 group-hover:rotate-45">
-          <ArrowUpRight size={18} />
-        </span>
       </div>
-    </div>
+    </article>
   );
 }
 
 export default function Projects() {
-  const section = useRef<HTMLElement>(null);
-  const pin = useRef<HTMLDivElement>(null);
-  const viewport = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add(
-        "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const trackEl = track.current;
-          const vpEl = viewport.current;
-          if (!trackEl || !vpEl || !pin.current) return;
-
-          gsap.set(vpEl, { overflow: "hidden" });
-          const distance = () =>
-            Math.max(0, trackEl.scrollWidth - window.innerWidth);
-
-          const tween = gsap.to(trackEl, {
-            x: () => -distance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: pin.current,
-              start: "top top",
-              end: () => "+=" + distance(),
-              pin: true,
-              scrub: 1,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                if (bar.current)
-                  bar.current.style.transform = `scaleX(${self.progress})`;
-              },
-            },
-          });
-
-          return () => {
-            tween.scrollTrigger?.kill();
-            tween.kill();
-            gsap.set(vpEl, { clearProps: "overflow" });
-          };
-        }
-      );
-
-      return () => mm.revert();
-    },
-    { scope: section }
-  );
+  const ref = useScrollReveal<HTMLElement>();
+  const github = socials.find((s) => s.label === "GitHub")?.href;
+  const half = Array.from({ length: COPIES_PER_HALF }, () => projects).flat();
 
   return (
-    <section id="projects" ref={section} className="relative scroll-mt-20">
-      <div className="px-6 pt-28 md:px-10 md:pt-36">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <SectionHeading
-            overline="Selected Work"
-            lead="Things I've"
-            accent="shipped"
-          />
-          <p className="max-w-sm text-sm leading-relaxed text-muted">
+    <section id="projects" ref={ref} className="relative scroll-mt-20 overflow-hidden py-28 md:py-36">
+      <div className="mx-auto max-w-7xl px-6 md:px-10">
+        {/* centered header with arc glow, matching the rest of the site */}
+        <div className="relative text-center">
+          <HeadingArc />
+          <span
+            data-reveal
+            className="badge-lines relative inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-xs text-fg/80 backdrop-blur-sm"
+          >
+            <CircleDot size={11} className="text-accent" />
+            <span className="shimmer-text">Projects</span>
+          </span>
+          <h2
+            data-reveal
+            className="relative mt-6 font-display text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-fg md:text-[2.75rem]"
+          >
+            Things I&apos;ve <em className="serif-italic">shipped</em>
+          </h2>
+          <p
+            data-reveal
+            className="relative mx-auto mt-5 max-w-md text-base leading-relaxed text-muted"
+          >
             Products I&apos;ve designed, built and shipped end-to-end — live on
             the web and Google Play.
-            <span className="mt-2 hidden items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] text-accent md:flex">
-              Scroll to explore <ArrowRight size={14} />
-            </span>
           </p>
-        </div>
-      </div>
-
-      {/* pinned horizontal gallery (desktop) / native scroll (mobile) */}
-      <div
-        ref={pin}
-        className="relative mt-10 md:mt-16 md:flex md:h-dvh md:flex-col md:justify-center"
-      >
-        <div
-          ref={viewport}
-          className="no-scrollbar overflow-x-auto md:overflow-hidden"
-        >
-          <div
-            ref={track}
-            className="flex w-max snap-x snap-mandatory gap-6 px-6 pb-4 md:snap-none md:gap-8 md:px-10"
-          >
-            {projects.map((p, i) => {
-              // Desktop width keeps the window (chrome + 16:10 shot) inside 60dvh.
-              const cardClassName =
-                "panel group relative flex w-[85vw] shrink-0 cursor-pointer snap-center flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0c0c0e] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] transition-colors duration-500 hover:border-white/20 sm:w-[70vw] md:w-[min(70vw,calc((60dvh_-_2.75rem)_*_1.6))]";
-              const style = p.tint ? ({ "--tint": p.tint } as CSSProperties) : undefined;
-
-              const cardBody = (
-                <>
-                  {/* brand glow + hairline */}
-                  <div
-                    aria-hidden
-                    className="pointer-events-none absolute -top-28 left-1/2 h-56 w-2/3 -translate-x-1/2 rounded-full bg-[var(--tint,white)] opacity-[0.12] blur-3xl transition-opacity duration-500 group-hover:opacity-25"
-                  />
-                  <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tint,white)] to-transparent opacity-50 transition-opacity duration-500 group-hover:opacity-100"
-                  />
-                  <ProjectWindow project={p} index={i} />
-                  <ProjectDetails project={p} />
-                </>
-              );
-
-              if (p.href) {
-                // Card-sized link layered under the details, so the Play badge
-                // can be its own link without nesting <a> inside <a>.
-                return (
-                  <div key={p.name} className={cardClassName} style={style}>
-                    <a
-                      href={p.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cursor="hover"
-                      data-cursor-label="Visit live"
-                      aria-label={`Visit live — ${p.name}`}
-                      className="absolute inset-0 z-[5] rounded-[1.75rem] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/40"
-                    />
-                    {cardBody}
-                  </div>
-                );
-              }
-
-              return (
-                <div
-                  key={p.name}
-                  data-cursor="hover"
-                  data-cursor-label="View Details"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`View details — ${p.name}`}
-                  onClick={() => setActive(i)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setActive(i);
-                    }
-                  }}
-                  className={cardClassName}
-                  style={style}
-                >
-                  {cardBody}
-                </div>
-              );
-            })}
-
-            {/* closing CTA card — stretches to the project cards' height */}
-            <div className="panel relative flex min-h-[50vh] w-[85vw] shrink-0 snap-center flex-col items-start justify-center gap-6 rounded-[1.75rem] border border-dashed border-line px-8 sm:w-[60vw] md:min-h-0 md:w-[28vw] md:px-10">
-              <p className="font-display text-3xl font-semibold uppercase leading-tight tracking-tight text-fg md:text-5xl">
-                Got a project
-                <br />
-                in mind?
-              </p>
-              <MagneticButton
-                href="#contact"
-                className="rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-accent-fg"
+          {github && (
+            <div data-reveal className="relative mt-8 flex justify-center">
+              <SpotlightButton
+                href={github}
+                target="_blank"
+                className="btn-glow rounded-full bg-black px-5 py-3 text-sm font-medium text-fg ring-1 ring-white/15 transition duration-300 hover:ring-white/30"
               >
-                Let&apos;s talk <ArrowUpRight size={15} />
-              </MagneticButton>
+                <GithubIcon size={15} />
+                See more on GitHub
+              </SpotlightButton>
             </div>
-          </div>
-        </div>
-
-        {/* progress line (desktop) */}
-        <div className="mx-6 mt-6 hidden h-px bg-line md:mx-10 md:block">
-          <div
-            ref={bar}
-            className="h-full w-full origin-left scale-x-0 bg-accent"
-          />
+          )}
         </div>
       </div>
 
-      {active !== null && (
-        <ProjectModal project={projects[active]} onClose={() => setActive(null)} />
-      )}
+      {/* endless row — pauses on hover; falls back to a swipeable row with reduced motion */}
+      <div
+        data-reveal
+        className="group/row mt-16 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] motion-reduce:overflow-x-auto"
+      >
+        <div className="flex w-max animate-[marquee_70s_linear_infinite] group-hover/row:[animation-play-state:paused] motion-reduce:animate-none">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex shrink-0 gap-6 pr-6 md:gap-8 md:pr-8">
+              {half.map((p, i) => (
+                <ProjectCard
+                  key={`${copy}-${i}`}
+                  project={p}
+                  hidden={copy === 1 || i >= projects.length}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

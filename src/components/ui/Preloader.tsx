@@ -77,7 +77,7 @@ export default function Preloader() {
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-bg"
     >
       <div ref={brand} className="flex flex-col items-center gap-4">
-        <span className="font-mono text-[10px] uppercase tracking-[0.5em] text-muted">
+        <span className=" text-[11px] tracking-[0.5em] text-muted">
           Portfolio
         </span>
         <span className="font-display text-5xl font-bold uppercase tracking-tight text-fg md:text-7xl">

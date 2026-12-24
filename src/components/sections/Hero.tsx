@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight, ChevronDown, SquareStack, Mail } from "lucide-react";
 import { profile, socials } from "@/lib/data";
@@ -11,7 +12,7 @@ import SpotlightButton from "@/components/ui/SpotlightButton";
 import CircularBadge from "@/components/ui/CircularBadge";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 export default function Hero() {
   const section = useRef<HTMLElement>(null);
@@ -24,64 +25,44 @@ export default function Hero() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const linesEls = gsap.utils.toArray<HTMLElement>("[data-hero-line]");
+        // Fade-style entrance: every beat resolves out of a blur, in sequence.
+        const title = section.current?.querySelector<HTMLElement>("[data-hero-title]");
+        const split = title ? SplitText.create(title, { type: "words" }) : null;
         const fades = gsap.utils.toArray<HTMLElement>("[data-hero-fade]");
+        const portrait = section.current?.querySelector<HTMLElement>("[data-hero-portrait]");
         const overline =
           section.current?.querySelector<HTMLElement>("[data-hero-overline]") ??
           null;
 
-        gsap.set(linesEls, { yPercent: 115 });
-        gsap.set(fades, { opacity: 0, y: 30 });
-        if (overline) gsap.set(overline, { opacity: 0, y: 16 });
+        gsap.set(silkScrub.current, { opacity: 0, filter: "blur(30px)" });
+        if (overline) gsap.set(overline, { opacity: 0, filter: "blur(8px)" });
+        if (split) gsap.set(split.words, { opacity: 0, y: 12, filter: "blur(12px)" });
+        if (title) gsap.set(title, { opacity: 1 }); // CSS pre-hides it until the words take over
+        if (portrait) gsap.set(portrait, { opacity: 0, scale: 0.94, filter: "blur(18px)" });
+        gsap.set(fades, { opacity: 0, y: 16, filter: "blur(10px)" });
 
-        const intro = gsap.timeline({ paused: true });
+        const intro = gsap.timeline({
+          paused: true,
+          defaults: { ease: "power3.out", clearProps: "filter" },
+        });
+        intro.to(silkScrub.current, { opacity: 1, filter: "blur(0px)", duration: 1.6, ease: "power2.out" });
         if (overline)
-          intro.to(overline, {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "power3.out",
-          });
-        intro
-          .to(
-            linesEls,
-            {
-              yPercent: 0,
-              duration: 1.1,
-              ease: "power4.out",
-              stagger: 0.12,
-            },
-            overline ? "-=0.3" : 0
-          )
-          .to(
-            fades,
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.9,
-              ease: "power3.out",
-              stagger: 0.09,
-            },
-            "-=0.7"
+          intro.to(overline, { opacity: 1, filter: "blur(0px)", duration: 0.6 }, 0.2);
+        if (split)
+          intro.to(
+            split.words,
+            { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, stagger: 0.07 },
+            0.3
           );
+        if (portrait)
+          intro.to(portrait, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.2 }, 0.45);
+        intro.to(
+          fades,
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, stagger: 0.1 },
+          0.75
+        );
 
-        let played = false;
-        const playOnce = () => {
-          if (played) return;
-          played = true;
-          intro.play();
-        };
-
-        const ready = (window as unknown as { __appReady?: boolean }).__appReady;
-        let onReady: (() => void) | null = null;
-        let fallback: gsap.core.Tween | null = null;
-        if (ready) {
-          playOnce();
-        } else {
-          onReady = playOnce;
-          window.addEventListener("app:ready", onReady, { once: true });
-          fallback = gsap.delayedCall(3, playOnce);
-        }
+        intro.play();
 
         // scroll parallax
         const scrub = {
@@ -134,16 +115,15 @@ export default function Hero() {
         }
 
         return () => {
-          if (onReady) window.removeEventListener("app:ready", onReady);
-          fallback?.kill();
+          split?.revert();
           if (onMove) window.removeEventListener("mousemove", onMove);
         };
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set(
-          ["[data-hero-line]", "[data-hero-fade]", "[data-hero-overline]"],
-          { opacity: 1, y: 0, yPercent: 0 }
+          ["[data-hero-fade]", "[data-hero-overline]", "[data-hero-portrait]"],
+          { opacity: 1, y: 0, scale: 1, filter: "none" }
         );
       });
 
@@ -159,13 +139,13 @@ export default function Hero() {
       className="relative flex min-h-screen items-end overflow-hidden"
     >
       {/* backdrops — silky hero image (drifts with scroll + cursor) */}
-      <div ref={silkScrub} className="absolute inset-0">
+      <div ref={silkScrub} data-hero-silk className="absolute inset-0">
         <div ref={silkMouse} className="absolute -inset-[8%]">
           <Image
             src="/hero-bg.jpg"
             alt=""
             fill
-            priority
+            loading="eager"
             sizes="100vw"
             className="object-contain mt-10 object-left-[58%] blur-[4px]"
           />
@@ -181,7 +161,7 @@ export default function Hero() {
         <div ref={left} className="will-change-transform">
           <p
             data-hero-overline
-            className="mb-8 inline-flex items-center gap-2.5 font-mono text-xs lowercase tracking-[0.02em] text-muted"
+            className="mb-8 inline-flex items-center gap-2.5 text-[13px] text-muted"
           >
             <span className="radar-ping">
               <span className="radar-ping-wave" />
@@ -192,26 +172,14 @@ export default function Hero() {
             available for work
           </p>
 
-          <h1 className="font-display font-semibold leading-[0.95] tracking-tight text-fg">
-            <span className="line-mask">
-              <span
-                data-hero-line
-                className="block will-change-transform"
-                style={{ fontSize: "clamp(2.75rem, 6.5vw, 5.75rem)" }}
-              >
-                Building products
-              </span>
-            </span>
-            <span className="line-mask">
-              <span
-                data-hero-line
-                className="block will-change-transform"
-                style={{ fontSize: "clamp(2.75rem, 6.5vw, 5.75rem)" }}
-              >
-                people{" "}
-                <em className="serif-italic text-muted">rely on</em>
-              </span>
-            </span>
+          <h1
+            data-hero-title
+            className="font-display font-medium leading-[1.04] tracking-[-0.035em] text-fg"
+            style={{ fontSize: "clamp(2.75rem, 6.5vw, 5.75rem)" }}
+          >
+            Building products
+            <br />
+            people <em className="serif-italic text-fg/70">rely on</em>
           </h1>
 
           <p
@@ -219,20 +187,20 @@ export default function Hero() {
             className="mt-7 max-w-xl text-lg leading-relaxed text-muted"
           >
             I build fast, reliable web products end-to-end — production tools
-            trusted by 1,000+ users and the teams that rely on them every day.
+            trusted by 5,000+ users and the teams that rely on them every day.
           </p>
 
           <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-3">
             <SpotlightButton
               href="#projects"
-              className="rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg ring-1 ring-white/10 shadow-[0_10px_36px_-12px_rgba(0,0,0,0.9)] transition duration-300 hover:ring-white/25"
+              className="rounded-full bg-white/[0.08] px-5 py-3 text-sm font-medium text-fg transition duration-300 hover:bg-white/[0.12]"
             >
               <SquareStack size={15} />
               View Projects
             </SpotlightButton>
             <SpotlightButton
               href="#contact"
-              className="rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg ring-1 ring-white/10 shadow-[0_10px_36px_-12px_rgba(0,0,0,0.9)] transition duration-300 hover:ring-white/25"
+              className="btn-glow rounded-full bg-black px-5 py-3 text-sm font-medium text-fg ring-1 ring-white/15 transition duration-300 hover:ring-white/30"
             >
               <ArrowUpRight size={15} />
               Get in touch
@@ -274,7 +242,7 @@ export default function Hero() {
         </div>
 
         {/* right column — portrait card + rotating badge + proof */}
-        <div data-hero-fade className="flex flex-col items-center lg:items-end">
+        <div data-hero-portrait className="flex flex-col items-center lg:items-end">
           <div data-depth="0.7" className="relative w-full max-w-sm will-change-transform">
             {/* rotating circular badge */}
             <CircularBadge
@@ -291,14 +259,15 @@ export default function Hero() {
                   fill
                   sizes="(max-width: 1024px) 85vw, 30vw"
                   className="object-cover scale-110 grayscale transition duration-300 hover:grayscale-0"
-                  priority
+                  loading="eager"
+                  fetchPriority="high"
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#efece6] to-[#d9d5cc]">
                   <span className="font-display text-8xl font-bold tracking-tight text-[#15130f]">
                     {profile.initials}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#15130f]/50">
+                  <span className=" text-[11px] text-[#15130f]/50">
                     your photo → public/profile.jpg
                   </span>
                 </div>
@@ -306,13 +275,13 @@ export default function Hero() {
             </div>
 
             {/* honest proof row (replaces Fade's fabricated star rating) */}
-            <div className="mt-5 flex items-center gap-2.5 font-mono text-[13px] tracking-tight text-muted">
+            <div className="mt-5 flex items-center gap-2.5 text-[13px] tracking-tight text-muted">
               <span className="flex items-center gap-1.5 text-accent">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               </span>
-              1,000+ users · 2 products in production
+              5,000+ users · 5+ products in production
             </div>
           </div>
         </div>

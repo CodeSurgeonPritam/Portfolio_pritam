@@ -20,6 +20,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { skillGroups } from "@/lib/data";
+import HeadingArc from "@/components/ui/HeadingArc";
 
 // Keyed by SkillGroup.title in data.ts — keep in sync when renaming groups.
 const ICONS: Record<string, typeof Braces> = {
@@ -121,20 +122,17 @@ export default function Skills() {
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         {/* centered header with arc glow, matching the rest of the site */}
         <div className="relative text-center">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 -top-32 h-120 w-120 max-w-[80vw] -translate-x-1/2 rounded-full [background:radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_60%)]"
-          />
+          <HeadingArc />
           <span
             data-reveal
-            className="relative inline-flex items-center gap-2 rounded-full border border-line bg-surface/50 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-muted"
+            className="badge-lines relative inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-xs text-fg/80 backdrop-blur-sm"
           >
-           <CircleDot size={13} className="text-accent" />
+           <CircleDot size={11} className="text-accent" />
           <span className="shimmer-text">Skills</span>
           </span>
           <h2
             data-reveal
-            className="relative mt-6 font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl md:text-6xl"
+            className="relative mt-6 font-display text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-fg md:text-[2.75rem]"
           >
             Skills &amp; <em className="serif-italic">stack</em>
           </h2>
@@ -206,7 +204,7 @@ export default function Skills() {
                       <p className="font-display text-2xl font-semibold tracking-tight text-fg">
                         {group.title}
                       </p>
-                      <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
+                      <p className=" text-[13px] text-muted">
                         {group.subGroups.reduce((n, sg) => n + sg.skills.length, 0)} skills
                       </p>
                     </div>
@@ -219,7 +217,7 @@ export default function Skills() {
                   <div className="mt-8 space-y-7">
                     {group.subGroups.map((sg) => (
                       <div key={sg.label}>
-                        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-accent/70">
+                        <p className="mb-3 text-xs text-accent/70">
                           {sg.label}
                         </p>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

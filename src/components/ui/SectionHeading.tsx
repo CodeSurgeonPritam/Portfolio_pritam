@@ -2,11 +2,10 @@
 
 import { useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
+import { revealWords } from "@/hooks/useScrollReveal";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+gsap.registerPlugin(useGSAP);
 
 type Props = {
   overline?: string;
@@ -21,8 +20,8 @@ type Props = {
 };
 
 /**
- * Heading reveal: SplitText breaks the title into lines that ride up out of an
- * overflow mask with a slight un-skew as the heading scrolls into view.
+ * Heading reveal: the overline blur-fades in, then the title resolves word by
+ * word out of a soft blur as it scrolls into view.
  */
 export default function SectionHeading({
   overline,
@@ -41,44 +40,18 @@ export default function SectionHeading({
       const overlineEl = ref.current?.querySelector("[data-overline]");
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        if (overlineEl) gsap.set(overlineEl, { opacity: 0, y: 12 });
-
-        const split = SplitText.create(titleRef.current, {
-          type: "lines",
-          mask: "lines",
-          linesClass: "split-line",
-          autoSplit: true,
-          onSplit: (self) => {
-            const tl = gsap.timeline({
-              scrollTrigger: { trigger: ref.current, start: "top 85%" },
-            });
-            if (overlineEl)
-              tl.to(overlineEl, {
-                opacity: 1,
-                y: 0,
-                duration: 0.6,
-                ease: "power3.out",
-              });
-            tl.from(
-              self.lines,
-              {
-                yPercent: 115,
-                skewY: 5,
-                duration: 1,
-                ease: "power4.out",
-                stagger: 0.12,
-              },
-              overlineEl ? "-=0.35" : 0
-            );
-            return tl;
-          },
-        });
-
-        return () => split.revert();
-      });
-
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        if (overlineEl) gsap.set(overlineEl, { opacity: 1, y: 0 });
+        if (overlineEl)
+          gsap.from(overlineEl, {
+            opacity: 0,
+            y: 10,
+            filter: "blur(8px)",
+            duration: 0.7,
+            ease: "power3.out",
+            clearProps: "filter",
+            scrollTrigger: { trigger: ref.current, start: "top 85%" },
+          });
+        const split = titleRef.current ? revealWords(titleRef.current) : null;
+        return () => split?.revert();
       });
 
       return () => mm.revert();
@@ -98,14 +71,16 @@ export default function SectionHeading({
             align === "center" ? "justify-center" : ""
           }`}
         >
-          <span className="h-px w-8 bg-accent/70" />
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-white/30" />
           <span className="serif-italic text-base text-muted">{overline}</span>
-          {align === "center" && <span className="h-px w-8 bg-accent/70" />}
+          {align === "center" && (
+            <span className="h-px w-8 bg-gradient-to-l from-transparent to-white/30" />
+          )}
         </div>
       )}
       <h2
         ref={titleRef}
-        className="font-display text-4xl font-semibold uppercase leading-[0.95] tracking-tight text-fg sm:text-5xl md:text-6xl"
+        className="font-display text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-fg md:text-[2.75rem]"
       >
         {accent ? (
           <>

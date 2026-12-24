@@ -8,20 +8,20 @@
    Swap --accent in one line to re-skin the whole site.
    ============================================================ */
 :root {
-  --bg: #0a0a0a;
-  --surface: #141414;
-  --surface-2: #1c1c1c;
-  --fg: #ededed;
-  --muted: #8a8a8a;
-  --line: rgba(255, 255, 255, 0.08);
+  --bg: #000000;
+  --surface: #0b0b0b;
+  --surface-2: #151515;
+  --fg: #f2f2f2;
+  --muted: #8f8f8f;
+  --line: rgba(255, 255, 255, 0.07);
   --accent: #e5e5e5;
   --accent-fg: #0a0a0a;
   /* secondary tone for glows / silk tint */
   --accent-2: #8a8a8a;
   /* live-swappable display font (FontSwitcher sets html[data-font]) */
-  --display-active: var(--font-jura);
+  --display-active: var(--font-inter);
   /* serif used for italic accent words in headlines (Fade editorial look) */
-  --font-serif: var(--font-fraunces);
+  --font-serif: var(--font-instrument);
 }
 
 /* Accent choices — toggled by the AccentSwitcher via html[data-accent].
@@ -52,7 +52,10 @@ html[data-accent="amber"] {
 }
 
 /* Display-font choices — toggled by the FontSwitcher via html[data-font].
-   Jura is the :root default above. */
+   Inter is the :root default above. */
+html[data-font="jura"] {
+  --display-active: var(--font-jura);
+}
 html[data-font="sora"] {
   --display-active: var(--font-sora);
 }
@@ -123,8 +126,11 @@ html[data-font="instrument"] {
   --font-mono: var(--font-geist-mono);
 }
 
-* {
-  border-color: var(--line);
+/* Default border colour — in the base layer so Tailwind border-* utilities still win. */
+@layer base {
+  * {
+    border-color: var(--line);
+  }
 }
 
 html {
@@ -224,6 +230,7 @@ html.lenis body {
 .spotlight-btn-glow {
   position: absolute;
   inset: 0;
+  border-radius: inherit; /* clips the glow to the pill without overflow-hidden */
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
@@ -808,5 +815,116 @@ html.cursor-none textarea {
   * {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   Fade-style primitives
+   ============================================================ */
+
+/* Primary pill: a bright hairline + soft light spill along the bottom edge. */
+.btn-glow::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  pointer-events: none;
+}
+.btn-glow::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -6px;
+  height: 14px;
+  background: radial-gradient(50% 100% at 50% 0%, rgba(255, 255, 255, 0.35), transparent);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Hairlines fading out to either side of a centred section badge. */
+.badge-lines::before,
+.badge-lines::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4.5rem;
+  height: 1px;
+  pointer-events: none;
+}
+.badge-lines::before {
+  right: calc(100% + 0.5rem);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18));
+}
+.badge-lines::after {
+  left: calc(100% + 0.5rem);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent);
+}
+
+/* Arc behind a section heading: a faint ring with a light travelling round it. */
+@property --arc-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.heading-arc {
+  -webkit-mask-image: linear-gradient(to bottom, #000 18%, transparent 52%);
+  mask-image: linear-gradient(to bottom, #000 18%, transparent 52%);
+}
+.heading-arc-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--arc-angle),
+    transparent 0deg 280deg,
+    rgba(255, 255, 255, 0.7) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: arcSweep 7s linear infinite;
+}
+@keyframes arcSweep {
+  to {
+    --arc-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heading-arc-sweep {
+    animation: none;
+  }
+}
+
+/* Hero beats start hidden from the first paint (no flash before the intro runs).
+   Only with JS on and motion allowed; the failsafe reveals them if JS never runs. */
+@media (prefers-reduced-motion: no-preference) {
+  .js :is([data-hero-silk], [data-hero-overline], [data-hero-title], [data-hero-portrait], [data-hero-fade]) {
+    opacity: 0;
+    animation: heroFailsafe 0s 3s forwards;
+  }
+}
+@keyframes heroFailsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Blur-fade swap for tab-switched content (Fade's plan toggle) */
+@keyframes blurIn {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
   }
 }

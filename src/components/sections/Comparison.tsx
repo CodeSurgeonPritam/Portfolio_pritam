@@ -14,7 +14,7 @@ const mine = [
   "Fast iteration",
   "Scales to real usage",
   "Auth & security done right",
-  "Shipped to 1,000+ users",
+  "Shipped to 5,000+ users",
   "Ongoing support after launch",
 ];
 
@@ -68,14 +68,14 @@ export default function Comparison() {
         <div className="text-center">
           <span
             data-reveal
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/50 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-muted"
+            className="badge-lines relative inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-xs text-fg/80 backdrop-blur-sm"
           >
-           <CircleDot size={13} className="text-accent" />
+           <CircleDot size={11} className="text-accent" />
           <span className="shimmer-text">Comparison</span>
           </span>
           <h2
             data-reveal
-            className="mt-6 font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl md:text-6xl"
+            className="mt-6 font-display text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-fg md:text-[2.75rem]"
           >
             Why <em className="serif-italic">work with me</em>
           </h2>
@@ -144,7 +144,7 @@ export default function Comparison() {
             </p>
             <SpotlightButton
               href="#contact"
-              className="shrink-0 rounded-full bg-[#0e0e0e] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.12em] text-fg shadow-[0_0_30px_-8px_rgba(255,255,255,0.35)] ring-1 ring-white/10 transition duration-300 hover:ring-white/25"
+              className="shrink-0 rounded-full bg-[#0e0e0e] px-6 py-3.5 text-[13px] text-fg shadow-[0_0_30px_-8px_rgba(255,255,255,0.35)] ring-1 ring-white/10 transition duration-300 hover:ring-white/25"
             >
               <ArrowUpRight size={15} />
               Contact me
